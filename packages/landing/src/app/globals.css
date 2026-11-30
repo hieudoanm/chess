@@ -70,8 +70,8 @@
   --color-base-200: #1e293b;
   --color-base-300: #334155;
   --color-base-content: #f1f5f9;
-  --color-neutral: #e2e8f0;
-  --color-neutral-content: #0f172a;
+  --color-neutral: oklch(14% 0.005 285.823);
+  --color-neutral-content: oklch(92% 0.004 286.32);
   --color-primary: #1d4ed8;
   --color-primary-content: #ffffff;
   --color-secondary: #1e40af;
