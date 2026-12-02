@@ -1,35 +1,43 @@
 # packages/landing
 
-Static landing page for chess — plain HTML + CSS, no build step.
+Landing site + documentation for chess — Next.js 16 (App Router) static export
+(`output: "export"`), Tailwind CSS v4 + DaisyUI 5, deployed to GitHub Pages at
+<https://hieudoanm.github.io/chess/> (`basePath`/`assetPrefix` are `/chess` in
+production builds).
+
+## Commands
+
+```bash
+pnpm install
+pnpm run dev       # dev server (basePath applies in production builds)
+pnpm run build     # static export → out/
+pnpm run lint      # eslint
+pnpm run typecheck # tsc --noEmit
+pnpm run test      # vitest run
+```
 
 ## Structure
 
 ```text
-index.html    # single-page site (nav, hero, features, demo, how it works, install, footer)
-404.html      # GitHub Pages 404 page
-styles.css    # all styles; light page, dark terminals
-logo.svg      # brand mark (nav, 404, apple-touch-icon)
-favicon.svg   # favicon
-og-image.png  # Open Graph image (1280x640)
-robots.txt    # allow all + sitemap reference
-sitemap.xml   # single-URL sitemap for the Pages site
-humans.txt    # project/team credits
+src/app/           # App Router pages
+  page.tsx         # landing page
+  downloads/       # release downloads page
+  docs/[[...slug]]/ # documentation rendered from docs/
+src/components/    # shared molecules (Navbar, Hero, Features, CTA, Footer, ...)
+docs/              # Markdown documentation sources
+  getting-started/ # installation, quickstart
+  guides/          # UCI protocol, MCP server, install guides
+  concepts/        # board/move generation, search/evaluation
+public/            # favicon, logo, og image, robots.txt, humans.txt
+out/               # static export uploaded to GitHub Pages by CI
 ```
 
-Asset paths are relative, so the same files work locally and under the GitHub
-Pages `/chess/` base path. Open `index.html` directly or serve the directory:
-
-```bash
-python3 -m http.server 8000 -d packages/landing
-```
-
-`og-image.png` is rendered from `assets/svg/brand/og.svg`:
-
-```bash
-rsvg-convert -w 1280 -h 640 assets/svg/brand/og.svg -o packages/landing/og-image.png
-```
+The shared molecule components under `src/components/molecules/` are kept
+byte-identical across the `hieudoanm/*/packages/landing` repos — pass content
+via props instead of forking them.
 
 ## Deployment
 
-CI deploys this directory to GitHub Pages on pushes to `master` — there is no
-build or test step.
+CI (`landing-build` / `landing-deploy` jobs in `.github/workflows/ci.yaml`)
+typechecks, lints, and builds the static export on every push/PR, and deploys
+`out/` to GitHub Pages on `master`.

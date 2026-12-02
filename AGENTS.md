@@ -2,11 +2,21 @@
 
 ## Project Structure
 
-Multi-crate Rust workspace at `/Users/hieudoan/git/github.com/hieudoanm/chess`:
+Multi-crate Rust workspace at `/Users/hieudoan/git/github.com/hieudoanm/chess`
+(six members, defined in the root `Cargo.toml`; `packages/desktop/src-tauri` is
+excluded and built separately):
 
 - `crates/core` (`chess-core`): Board, pieces, move generation, rules, FEN
 - `crates/engine` (`chess-engine`): Negamax search with alpha-beta pruning
 - `crates/cli` (`chess-cli`): CLI binary `chess` with subcommands including MCP server
+- `crates/arena` (`arena`): UCI match arena — play `chess` against another engine (e.g. Stockfish)
+- `crates/games` (`games`): PGN/database tooling — Chess.com + Lichess data, SQLite store; bins `games`, `download-pgn`, `parse-pgn`, `fetch-titled`, `fetch-titled-details`
+- `crates/nnue-train` (`nnue-train`): NNUE weight trainer → `nnue_weights.bin`
+
+JS side (pnpm workspace, not part of the Cargo workspace):
+
+- `packages/desktop` (`chess-desktop`): Tauri 2 tournament manager — Next.js 16 static export + sql.js (IndexedDB), `src-tauri/` Rust shell
+- `packages/landing` (`chess-landing`): Next.js 16 static-export site + docs → GitHub Pages
 
 ## Build & Test
 
@@ -42,6 +52,8 @@ The engine speaks UCI. `chess uci` reads commands from stdin: `uci`, `isready`, 
 - `crates/core/src/rules.rs` - Evaluation, game result, apply_move
 - `crates/engine/src/lib.rs` - Negamax search engine
 - `crates/cli/src/main.rs` - CLI entry point
+- `crates/nnue-train/src/nnue.rs` - NNUE network + training loop
+- `nnue_weights.bin` - Trained evaluation weights at repo root
 
 ## Conventions
 

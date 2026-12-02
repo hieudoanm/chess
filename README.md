@@ -16,11 +16,17 @@ A multi-crate Rust chess engine with CLI interface.
 
 ```text
 chess/
-  Cargo.toml          # Workspace root
+  Cargo.toml          # Workspace root (6 members)
   crates/
     core/             # chess-core: board, pieces, move generation, rules
     engine/           # chess-engine: negamax search with alpha-beta pruning
-    cli/              # chess-cli: command-line interface
+    cli/              # chess-cli: command-line interface (`chess` binary)
+    arena/            # UCI match arena — pit `chess` against another engine
+    games/            # PGN/DB tooling (download-pgn, parse-pgn, fetch-titled*)
+    nnue-train/       # NNUE weight trainer → nnue_weights.bin
+  packages/
+    desktop/          # chess-desktop: Tauri tournament manager (Next.js + sql.js)
+    landing/          # chess-landing: Next.js docs/marketing site → GitHub Pages
 ```
 
 ## Crates
@@ -53,6 +59,27 @@ Command-line interface:
 - `chess moves` - List all legal moves from start
 - `chess play --depth 3` - Interactive play mode with engine recommendations
 - `chess uci` - UCI protocol mode (reads commands from stdin)
+- `chess mcp` - MCP server over stdio JSON-RPC (or `--http`)
+- `chess bench` - Perft benchmark (depths 1-5)
+
+### arena
+
+UCI match arena (`cargo run -p arena -- [our-engine] [opponent] [games] [depth] [skill]`)
+that plays `chess` against another UCI engine (e.g. Stockfish) and reports
+results — used for strength testing.
+
+### games
+
+PGN and game-database tooling built on the Chess.com public API, Lichess DB
+explorer data, and a local SQLite store:
+
+- `games` - download PGN archives for titled players
+- `download-pgn`, `parse-pgn`, `fetch-titled`, `fetch-titled-details` - supporting binaries
+
+### nnue-train
+
+Trains NNUE evaluation weights from game data and writes `nnue_weights.bin`
+at the repo root.
 
 ### UCI protocol
 

@@ -19,15 +19,15 @@ repos:
       - id: requirements-txt-fixer
       - id: trailing-whitespace
 
-  - repo: https://github.com/rust-lang/rustfmt
-    rev: nightly-2024-01-01
-    hooks:
-      - id: rustfmt
-        args: [--edition 2021]
-        files: \.rs$
-
   - repo: local
     hooks:
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt --all
+        language: system
+        files: \.rs$
+        pass_filenames: false
+
       - id: cargo-clippy
         name: cargo clippy
         entry: cargo clippy --all-targets -- -D warnings

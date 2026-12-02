@@ -26,6 +26,6 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write",
-    "!(vendor)/**/*.rs": "rustfmt --edition 2024"
+    "!(vendor)/**/*.rs": "rustfmt --edition 2021"
   }
 }
