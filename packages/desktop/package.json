@@ -16,8 +16,12 @@
     "type": "git",
     "url": "git+ssh://git@github.com/hieudoanm/chess.git"
   },
-  "license": "GPL-3.0-only",
-  "author": "hieudoanm <hieu.doan.professional@gmail.com> (https://hieudoanm.github.io)",
+  "license": "MIT",
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
   "packageManager": "pnpm@12.25.1",
   "engines": {
     "node": "26.14.0"
