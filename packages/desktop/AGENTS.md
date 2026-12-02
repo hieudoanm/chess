@@ -1,11 +1,17 @@
-# Chess
+# AGENTS.md — packages/desktop
 
 Tournament management app — create, manage, and track competitions across
-multiple formats.
+multiple formats. Tauri 2 shell + Next.js 16 static export + sql.js (IndexedDB);
+`src-tauri/` is the Rust shell.
 
-## Documentation
+## Structure
 
-Reference docs live in `docs/`:
+- `docs/` — reference docs (own AGENTS.md does not apply; see below)
+- `src/` — Next.js app: `@/*` → `src/*`, atomic design (atoms → molecules →
+  organisms → templates)
+- `src-tauri/` — Rust shell, built separately from the Cargo workspace
+
+Reference docs in `docs/`:
 
 | Doc                    | Covers                                                         |
 | ---------------------- | -------------------------------------------------------------- |
@@ -16,7 +22,17 @@ Reference docs live in `docs/`:
 | `docs/PACKAGING.md`    | Packaging checklist per platform                               |
 | `docs/DOWNLOADS.md`    | Download links per platform                                    |
 
-## Key Conventions
+## Commands
+
+```bash
+pnpm install
+pnpm dev          # Next.js dev server
+pnpm run format   # prettier incl. prettier-plugin-tailwindcss
+pnpm tauri:dev    # run the Tauri shell
+pnpm tauri:build  # build desktop bundles
+```
+
+## Conventions
 
 1. **Arrow functions** — `const Component: FC<Props> = ({ prop }) => (...)`
 2. **Explicit types** — All props, state, and return types annotated
@@ -24,14 +40,17 @@ Reference docs live in `docs/`:
 4. **DaisyUI classes** — Use DaisyUI utility classes over raw Tailwind where
    possible
 5. **Dark theme default** — `data-theme="night"` on `<html>`
-6. **Prettier** — Run `pnpm run format` before commit (includes
-   `prettier-plugin-tailwindcss`)
-7. **Atomic design** — Components organized by size: atoms → molecules →
-   organisms → templates
+6. **Prettier** — Run `pnpm run format` before commit
+7. **Atomic design** — atoms → molecules → organisms → templates
 8. **Console logging** — `console.log('[Chess]', ...)` in development, stripped
    in production via `compiler.removeConsole`
 9. **Mock delay** — Simulate network latency with `NEXT_PUBLIC_MOCK_DELAY`
    (default 800ms)
+
+## Validation
+
+`pnpm run format` + `pnpm lint`/`typecheck` before commit; exercise the Tauri
+shell for `src-tauri/` changes.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

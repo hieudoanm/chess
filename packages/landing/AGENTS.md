@@ -4,15 +4,6 @@ Next.js 16 (App Router) static-export landing page + Tailwind CSS v4 + DaisyUI
 5, deployed to GitHub Pages at `https://hieudoanm.github.io/chess/` (project
 site — `basePath: "/chess"`, `assetPrefix` likewise in production).
 
-## Commands
-
-```bash
-pnpm install
-pnpm run dev      # dev server (basePath applies)
-pnpm run build    # static export → out/ (uploaded to Pages by CI)
-pnpm run lint
-```
-
 ## Structure
 
 - `src/app/layout.tsx` — metadata, fonts, and the global `Navbar`/`Footer` (all
@@ -26,6 +17,15 @@ pnpm run lint
   theme.
 - `public/` — `favicon.ico`, `favicon.svg`, `logo.*`, `og.png`, `robots.txt`,
   `sitemap.xml`, `humans.txt`, served under `/chess/` in production.
+
+## Commands
+
+```bash
+pnpm install
+pnpm run dev      # dev server (basePath applies)
+pnpm run build    # static export → out/ (uploaded to Pages by CI)
+pnpm run lint
+```
 
 ## Conventions
 
@@ -41,3 +41,7 @@ pnpm run lint
   code/commands, real CLI output in demos.
 - Terminal output in demos must reflect real `chess` output — regenerate it from
   an actual run if the CLI output format changes.
+
+## Validation
+
+`pnpm run lint` + `pnpm run build` (static export must produce `out/`).
