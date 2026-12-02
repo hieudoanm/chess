@@ -6,3 +6,6 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAge: 0
+
+overrides:
+  'minimatch@^3': '11.0.10'
