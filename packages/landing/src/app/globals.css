@@ -2,12 +2,14 @@
 @plugin '@tailwindcss/typography';
 
 @plugin 'daisyui' {
-  themes: chess --default;
+  themes:
+    chess-dark --default,
+    chess-light;
 }
 
 @plugin 'daisyui/theme' {
-  name: 'chess';
-  default: true;
+  name: 'chess-light';
+  default: false;
   prefersdark: false;
   color-scheme: 'light';
   --color-base-100: oklch(100% 0 0);
@@ -63,15 +65,15 @@
 
 @plugin 'daisyui/theme' {
   name: 'chess-dark';
-  default: false;
-  prefersdark: false;
+  default: true;
+  prefersdark: true;
   color-scheme: 'dark';
-  --color-base-100: #0f172a;
-  --color-base-200: #1e293b;
-  --color-base-300: #334155;
-  --color-base-content: #f1f5f9;
-  --color-neutral: oklch(14% 0.005 285.823);
-  --color-neutral-content: oklch(92% 0.004 286.32);
+  --color-base-100: #121212;
+  --color-base-200: #181818;
+  --color-base-300: #282828;
+  --color-base-content: #ffffff;
+  --color-neutral: #535353;
+  --color-neutral-content: #ffffff;
   --color-primary: #1d4ed8;
   --color-primary-content: #ffffff;
   --color-secondary: #1e40af;
@@ -98,7 +100,7 @@
 
 /* theme toggle icons: moon shows in light mode, sun in dark mode */
 [data-theme='chess-dark'] .theme-icon-moon,
-[data-theme='chess'] .theme-icon-sun {
+[data-theme='chess-light'] .theme-icon-sun {
   display: none;
 }
 

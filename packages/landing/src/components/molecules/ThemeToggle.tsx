@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import { PiMoon, PiSun } from 'react-icons/pi';
 
 export const THEME_STORAGE_KEY = 'chess-theme';
-export const LIGHT_THEME = 'chess';
+export const LIGHT_THEME = 'chess-light';
 export const DARK_THEME = 'chess-dark';
 
 const toggleTheme = () => {
