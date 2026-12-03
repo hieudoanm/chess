@@ -27,7 +27,7 @@ const Features: FC<FeaturesProps> = ({ title, description, features }) => (
           <article
             key={f.title}
             className="card border-base-300 bg-base-100 border p-6">
-            <div className="bg-accent/10 text-accent mb-3.5 flex h-11 w-11 items-center justify-center rounded-lg">
+            <div className="bg-primary/10 text-primary mb-3.5 flex h-11 w-11 items-center justify-center rounded-lg">
               <f.icon className="h-6 w-6" />
             </div>
             <h3 className="text-base-content m-0 mb-2 text-lg leading-tight text-balance">

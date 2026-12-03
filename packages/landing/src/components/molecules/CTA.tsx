@@ -40,7 +40,7 @@ const CTA: FC<CTAProps> = ({ title, description, primary, secondary }) => (
       </h2>
       <div className="text-base-content/60 mt-3 text-lg">{description}</div>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <CTAButton link={primary} className="btn btn-accent btn-lg" />
+        <CTAButton link={primary} className="btn btn-primary btn-lg" />
         {secondary && (
           <CTAButton link={secondary} className="btn btn-outline btn-lg" />
         )}
