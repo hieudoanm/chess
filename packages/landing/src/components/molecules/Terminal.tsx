@@ -13,7 +13,7 @@ const TK: Record<TokKind, string> = {
   str: 'text-green-300',
   key: 'text-violet-300',
   url: 'text-cyan-300',
-  dim: 'text-slate-400',
+  dim: 'text-base-content/50',
   ok: 'text-gray-200',
   err: 'text-red-400',
 };

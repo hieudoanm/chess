@@ -116,7 +116,7 @@ const addHeadingIds = (html: string): string => {
 
 /** Generated SVG diagrams can't take utilities — frame them via class injection. */
 const SVG_CLASS =
-  'my-4 max-w-full rounded-2xl border border-gray-200 bg-gray-50 p-4';
+  'my-4 max-w-full rounded-2xl border border-base-300 bg-base-200 p-4';
 
 const frameSvgs = (html: string): string => {
   return html.replace(/<svg\b([^>]*)>/g, (match, attrs: string) => {
