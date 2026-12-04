@@ -9,21 +9,21 @@ Delivery roadmap
 
 ## Normative documents
 
-| #   | Document                                                 | Governs                                                      |
-| --- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| 00  | [`00-overview.md`](00-overview.md)                       | Product vision and scope                                     |
-| 01  | [`01-requirements.md`](01-requirements.md)               | Functional/non-functional requirements                       |
-| 02  | [`02-features.md`](02-features.md)                       | User-visible behaviour                                       |
-| 03  | [`03-user-stories.md`](03-user-stories.md)               | User goals and acceptance scenarios                          |
-| 04  | [`04-architecture.md`](04-architecture.md)               | Crate boundaries, engine pipeline, workspace graph           |
-| 05  | [`05-data-model.md`](05-data-model.md)                   | Board/position/move model, FEN, PGN, NNUE weights            |
-| 06  | [`06-api-specification.md`](06-api-specification.md)     | UCI protocol, MCP tools, CLI commands                        |
-| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Desktop tournament manager, landing site UX                  |
-| 08  | [`08-tech-stack.md`](08-tech-stack.md)                   | Allowed technologies and dependency policy                   |
-| 09  | [`09-testing-strategy.md`](09-testing-strategy.md)       | Test layers, perft goldens, acceptance criteria              |
-| 10  | [`10-implementation-plan.md`](10-implementation-plan.md) | Phased delivery plan                                         |
-| 11  | [`11-deployment.md`](11-deployment.md)                   | CI, releases, GitHub Pages, desktop packaging                |
-| 12  | [`12-operations.md`](12-operations.md)                   | Operations: monitoring, security, rollback                   |
+| #   | Document                                                 | Governs                                            |
+| --- | -------------------------------------------------------- | -------------------------------------------------- |
+| 00  | [`00-overview.md`](00-overview.md)                       | Product vision and scope                           |
+| 01  | [`01-requirements.md`](01-requirements.md)               | Functional/non-functional requirements             |
+| 02  | [`02-features.md`](02-features.md)                       | User-visible behaviour                             |
+| 03  | [`03-user-stories.md`](03-user-stories.md)               | User goals and acceptance scenarios                |
+| 04  | [`04-architecture.md`](04-architecture.md)               | Crate boundaries, engine pipeline, workspace graph |
+| 05  | [`05-data-model.md`](05-data-model.md)                   | Board/position/move model, FEN, PGN, NNUE weights  |
+| 06  | [`06-api-specification.md`](06-api-specification.md)     | UCI protocol, MCP tools, CLI commands              |
+| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Desktop tournament manager, landing site UX        |
+| 08  | [`08-tech-stack.md`](08-tech-stack.md)                   | Allowed technologies and dependency policy         |
+| 09  | [`09-testing-strategy.md`](09-testing-strategy.md)       | Test layers, perft goldens, acceptance criteria    |
+| 10  | [`10-implementation-plan.md`](10-implementation-plan.md) | Phased delivery plan                               |
+| 11  | [`11-deployment.md`](11-deployment.md)                   | CI, releases, GitHub Pages, desktop packaging      |
+| 12  | [`12-operations.md`](12-operations.md)                   | Operations: monitoring, security, rollback         |
 
 ---
 
@@ -36,13 +36,13 @@ landing/docs site.
 
 ## 2. Target users
 
-| Persona            | Primary need                            | Desired outcome                        |
-| ------------------ | --------------------------------------- | -------------------------------------- |
-| Chess engine dev   | Correct, fast move generation + search  | `chess-core`/`chess-engine` crates     |
-| Arena user         | Pit the engine against Stockfish et al. | `arena` match reports                  |
-| Data researcher    | Titled-game PGN data + local DB         | `games` tooling + SQLite store         |
-| Desktop player     | Tournament management                   | `chess-desktop` Tauri app              |
-| LLM/agent          | Engine as tools                         | `chess mcp` stdio server               |
+| Persona          | Primary need                            | Desired outcome                    |
+| ---------------- | --------------------------------------- | ---------------------------------- |
+| Chess engine dev | Correct, fast move generation + search  | `chess-core`/`chess-engine` crates |
+| Arena user       | Pit the engine against Stockfish et al. | `arena` match reports              |
+| Data researcher  | Titled-game PGN data + local DB         | `games` tooling + SQLite store     |
+| Desktop player   | Tournament management                   | `chess-desktop` Tauri app          |
+| LLM/agent        | Engine as tools                         | `chess mcp` stdio server           |
 
 ## 3. Scope and priorities
 
@@ -71,18 +71,18 @@ See [`01-requirements.md`](01-requirements.md).
 
 ## 6. Application surface
 
-| Surface          | Purpose                                        |
-| ---------------- | ---------------------------------------------- |
-| `chess` CLI      | board/moves/play/uci/mcp/bench                 |
-| `arena`          | UCI match arena vs external engines            |
-| `games` tooling  | PGN download/parse, titled-player fetch, SQLite |
-| `nnue-train`     | Train NNUE weights → `nnue_weights.bin`        |
-| `chess-desktop`  | Tauri 2 tournament manager (Next.js + sql.js)  |
-| `chess-landing`  | Next.js static site → GitHub Pages             |
+| Surface         | Purpose                                         |
+| --------------- | ----------------------------------------------- |
+| `chess` CLI     | board/moves/play/uci/mcp/bench                  |
+| `arena`         | UCI match arena vs external engines             |
+| `games` tooling | PGN download/parse, titled-player fetch, SQLite |
+| `nnue-train`    | Train NNUE weights → `nnue_weights.bin`         |
+| `chess-desktop` | Tauri 2 tournament manager (Next.js + sql.js)   |
+| `chess-landing` | Next.js static site → GitHub Pages              |
 
 ## 7. Technical architecture
 
-See [`04-architecture.md`](04-architecture.md) and [`architecture.md`](architecture.md).
+See [`04-architecture.md`](04-architecture.md) .
 
 ## 8. Current implementation status
 
