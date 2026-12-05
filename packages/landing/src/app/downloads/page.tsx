@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import type { FC, ReactNode } from 'react';
-import type { IconType } from 'react-icons';
+import type { FC } from 'react';
+
 import {
   PiAppleLogo,
   PiBrain,
@@ -10,6 +10,8 @@ import {
   PiTerminal,
   PiWindowsLogo,
 } from 'react-icons/pi';
+import DownloadsTemplate from '@/components/templates/DownloadsTemplate';
+import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 
 export const metadata: Metadata = {
   title: 'Downloads',
@@ -23,20 +25,7 @@ const RELEASES = `${GITHUB}/releases/latest/download`;
 const RELEASE_PAGE = `${GITHUB}/releases/latest`;
 const INSTALL_SH = `curl -fsSL ${GITHUB}/raw/master/scripts/install.sh`;
 
-interface Asset {
-  label: string;
-  href: string;
-}
-
-interface Cell {
-  name: string;
-  icon: IconType;
-  desc: string;
-  assets: Asset[];
-  guide?: string;
-}
-
-const CLI: Cell[] = [
+const CLI: DownloadCell[] = [
   {
     name: 'macOS (Silicon)',
     icon: PiAppleLogo,
@@ -80,7 +69,7 @@ const CLI: Cell[] = [
   },
 ];
 
-const DESKTOP: Cell[] = [
+const DESKTOP: DownloadCell[] = [
   {
     name: 'macOS (Silicon)',
     icon: PiAppleLogo,
@@ -151,157 +140,78 @@ const DESKTOP: Cell[] = [
   },
 ];
 
-const MODELS: Cell[] = [];
-
-function Section({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: IconType;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="mb-12 last:mb-0">
-      <h2 className="text-base-content mb-6 flex items-center gap-2 text-2xl leading-tight">
-        <Icon className="text-primary h-6 w-6" />
-        {title}
-      </h2>
-      {children}
-    </div>
-  );
-}
-
-function CardGrid({ cells, cols }: { cells: Cell[]; cols: string }) {
-  const visible = cells.filter((c) => c.assets.length > 0);
-  if (visible.length === 0) return null;
-  return (
-    <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${cols}`}>
-      {visible.map((c) => (
-        <div
-          key={c.name}
-          className="card border-base-300 bg-base-100 border p-6">
-          <div className="bg-primary/10 text-primary mb-3.5 flex h-11 w-11 items-center justify-center rounded-lg">
-            <c.icon className="h-6 w-6" />
-          </div>
-          <h3 className="text-base-content m-0 text-lg leading-tight">
-            {c.name}
-          </h3>
-          <p className="text-base-content/60 mt-1 truncate text-sm">{c.desc}</p>
-          <div className="mt-4 flex flex-col gap-2">
-            {c.assets.map((a) => (
-              <a
-                key={a.href}
-                href={a.href}
-                className="btn btn-primary btn-sm gap-2">
-                <PiDownloadSimple className="h-3.5 w-3.5" />
-                {a.label}
-              </a>
-            ))}
-          </div>
-          {c.guide && (
-            <Link
-              href={c.guide}
-              className="text-primary mt-3 inline-block text-xs">
-              How to install →
-            </Link>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
+const MODELS: DownloadCell[] = [];
 
 const Downloads: FC = () => (
-  <main>
-    <section className="py-20">
-      <div className="mx-auto w-full max-w-6xl px-5">
-        <div className="mx-auto mb-12 max-w-2xl text-center">
-          <h1 className="m-0 text-4xl leading-tight tracking-normal text-balance">
-            Download chess
-          </h1>
-          <p className="text-base-content/60 mt-3 text-lg">
-            The UCI-compatible engine with alpha-beta search and an MCP server,
-            and the Chess desktop tournament manager.
-          </p>
-          <p className="text-base-content/60 mt-3 text-lg">
-            Assets are in the{' '}
-            <a href={RELEASE_PAGE} className="text-primary">
-              latest release
-            </a>
-            .
-          </p>
-        </div>
-
-        <Section icon={PiTerminal} title="CLI">
-          <CardGrid cells={CLI} cols="lg:grid-cols-4" />
-        </Section>
-
-        <Section icon={PiDownloadSimple} title="Desktop">
-          <CardGrid cells={DESKTOP} cols="lg:grid-cols-4" />
-          <p className="text-base-content/60 mt-4 text-sm">
-            Desktop builds are the Chess app — a Tauri tournament manager with
-            local SQLite (sql.js). Step-by-step guides:{' '}
-            <Link
-              href="/docs/guides/how-to-install-desktop-macos-silicon/"
-              className="text-primary">
-              macOS
-            </Link>
-            {' · '}
-            <Link
-              href="/docs/guides/how-to-install-desktop-linux/"
-              className="text-primary">
-              Linux
-            </Link>
-            {' · '}
-            <Link
-              href="/docs/guides/how-to-install-desktop-windows/"
-              className="text-primary">
-              Windows
-            </Link>
-            .
-          </p>
-        </Section>
-
-        {MODELS.length > 0 && (
-          <Section icon={PiBrain} title="Models">
-            <CardGrid cells={MODELS} cols="lg:grid-cols-3" />
-          </Section>
-        )}
-
-        <div className="border-base-300 bg-base-200/50 mt-12 rounded-2xl border p-6">
-          <h2 className="text-base-content m-0 mb-2 flex items-center gap-2 text-lg leading-tight">
-            <PiAppleLogo className="text-primary h-5 w-5" />
-            macOS: unsigned app workaround
-          </h2>
-          <p className="text-base-content/60 mb-4 text-sm">
+  <DownloadsTemplate
+    title="Download chess"
+    tagline="The UCI-compatible engine with alpha-beta search and an MCP server, and the Chess desktop tournament manager."
+    releaseUrl={RELEASE_PAGE}
+    sections={[
+      { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
+      {
+        icon: PiDownloadSimple,
+        title: 'Desktop',
+        cells: DESKTOP,
+        dropdown: true,
+        note: (
+          <>
+            <p className="text-base-content/60 mt-4 text-sm">
+              Desktop builds are the Chess app — a Tauri tournament manager with
+              local SQLite (sql.js). Step-by-step guides:{' '}
+              <Link
+                href="/docs/guides/how-to-install-desktop-macos-silicon/"
+                className="text-primary">
+                macOS
+              </Link>
+              {' · '}
+              <Link
+                href="/docs/guides/how-to-install-desktop-linux/"
+                className="text-primary">
+                Linux
+              </Link>
+              {' · '}
+              <Link
+                href="/docs/guides/how-to-install-desktop-windows/"
+                className="text-primary">
+                Windows
+              </Link>
+              .
+            </p>
+          </>
+        ),
+      },
+      ...(MODELS.length > 0
+        ? [{ icon: PiBrain, title: 'Models', cells: MODELS }]
+        : []),
+    ]}
+    panels={[
+      {
+        icon: PiAppleLogo,
+        title: 'macOS: unsigned app workaround',
+        body: (
+          <>
             The macOS builds are not signed or notarized, so Gatekeeper will
             block the first launch. Either right-click the app and choose{' '}
             <strong>Open</strong>, or remove the quarantine attribute:
-          </p>
-          <pre className="bg-base-300 overflow-x-auto rounded-lg p-4 font-mono text-sm">
-            <code>xattr -dr com.apple.quarantine /Applications/Chess.app</code>
-          </pre>
-        </div>
-
-        <div className="border-base-300 bg-base-200/50 rounded-2xl border p-6">
-          <h2 className="text-base-content m-0 mb-2 flex items-center gap-2 text-lg leading-tight">
-            <PiTerminal className="text-primary h-5 w-5" />
-            Install script
-          </h2>
-          <p className="text-base-content/60 mb-4 text-sm">
+          </>
+        ),
+        command: 'xattr -dr com.apple.quarantine /Applications/Chess.app',
+      },
+      {
+        icon: PiTerminal,
+        title: 'Install script',
+        body: (
+          <>
             Downloads the right prebuilt binary or desktop installer, or builds
             from source if no release matches your platform. Installs to{' '}
             <code>~/.local/bin</code>.
-          </p>
-          <pre className="bg-base-300 overflow-x-auto rounded-lg p-4 font-mono text-sm">
-            <code>{INSTALL_SH}</code>
-          </pre>
-        </div>
-      </div>
-    </section>
-  </main>
+          </>
+        ),
+        command: INSTALL_SH,
+      },
+    ]}
+  />
 );
 
 export default Downloads;
