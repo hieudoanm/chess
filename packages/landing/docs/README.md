@@ -8,6 +8,7 @@ Rust CLI (`swiss-manager`) and a Tauri desktop app.
 
 - **Getting started** — install the `swiss-manager` binary and run your first
   tournament.
+- **Concepts** — tournament formats and how they map to real events.
 - **Guides** — per-platform install instructions for the CLI and desktop app.
 
 ## Crates
@@ -16,6 +17,10 @@ Rust CLI (`swiss-manager`) and a Tauri desktop app.
 | ------------ | -------------------------------- |
 | `swiss-core` | Pairing, tiebreaks, SQLite store |
 | `swiss-cli`  | `swiss-manager` binary           |
+
+## Concepts
+
+- [Tournament formats](concepts/formats.md)
 
 ## Installation guides
 

@@ -1,0 +1,199 @@
+// Open Swiss Manager — normalized seed-data schema (SQLite).
+// Source of truth: packages/data/csv. Rebuilt with `uv run open-swiss-db --reset`.
+//
+// Identity and competition are hierarchical:
+//   players       = one row per person (stable id, display name, sortable name, FIDE id)
+//   tournaments   = one row per competition/series (e.g. "FIDE World Cup")
+//   tournament_editions = one row per running of a series (e.g. "FIDE World Cup 2025")
+//   participants  = one row per edition entry (seed, rating, federation, group)
+// This keeps players unique while ratings/federations can vary by event, and
+// lets several editions of the same competition share one series row.
+
+Enum tournament_format {
+  "single-elimination"
+  "double-elimination"
+  "round-robin"
+  "swiss"
+  "group-stage"
+  "double-round-robin"
+}
+
+Enum tournament_status {
+  draft
+  upcoming
+  "in-progress"
+  completed
+  cancelled
+}
+
+Enum match_status {
+  scheduled
+  "in-progress"
+  completed
+  postponed
+  walkover
+}
+
+Enum scoring_rule {
+  standard
+  sets
+}
+
+Enum match_bracket {
+  winners
+  losers
+  final
+}
+
+Enum tiebreaker {
+  buchholz
+  "sonneborn-berger"
+  average
+  progress
+  "head-to-head"
+}
+
+Table federations {
+  code varchar [pk]
+  name varchar [not null]
+}
+
+Table players {
+  id varchar [pk]
+  name varchar [not null, note: 'display label; not unique']
+  family_name varchar [not null]
+  given_name varchar [not null]
+  title varchar
+  fide_id integer [unique]
+
+  Note: 'One row per person; id is stable across tournaments.'
+}
+
+Table tournaments {
+  id varchar [pk]
+  name varchar [not null, unique]
+  description text [not null, default: '']
+  is_sample boolean [not null, default: false]
+
+  Note: 'A competition/series, e.g. "FIDE World Cup". Reference data.'
+}
+
+Table tournament_editions {
+  id varchar [pk]
+  tournament_id varchar [not null]
+  sequence integer [not null, default: 1, note: 'leg of a series within a year']
+  name varchar [not null]
+  description text [not null, default: '']
+  format tournament_format [not null]
+  status tournament_status [not null]
+  max_entries integer [not null, note: 'entries (players, or teams for team events); must be > 0']
+  best_of integer [note: '1, 3 or 5; optional']
+  scoring_rule scoring_rule [note: 'optional; standard unless scored as a series of games']
+  third_place_playoff boolean [not null, default: false]
+  created_at bigint [not null]
+  updated_at bigint [not null]
+  start_date bigint
+  end_date bigint
+  is_sample boolean [not null, default: false]
+  year integer [note: '1850..2100; must equal the UTC year of start_date']
+  venue varchar
+
+  Note: 'A specific running of a series, e.g. "FIDE World Cup 2025".'
+
+  indexes {
+    tournament_id
+    year
+    (tournament_id, year, sequence) [unique]
+  }
+}
+
+Table tournament_tiebreakers {
+  tournament_edition_id varchar [not null]
+  position integer [not null, note: 'zero-based order']
+  tiebreaker tiebreaker [not null]
+
+  pk (tournament_edition_id, position)
+}
+
+Table groups {
+  id varchar [pk]
+  tournament_edition_id varchar [not null]
+  name varchar [not null]
+
+  indexes {
+    (tournament_edition_id, name) [unique]
+    (id, tournament_edition_id) [unique]
+  }
+}
+
+Table participants {
+  id varchar [pk]
+  tournament_edition_id varchar [not null]
+  player_id varchar [not null]
+  seed integer
+  rating integer
+  federation_code varchar
+  group_id varchar
+
+  Note: 'A tournament-edition entry. Same player may appear in many editions. group_id must belong to the same edition.'
+
+  indexes {
+    (tournament_edition_id, seed) [unique]
+    (tournament_edition_id, player_id) [unique]
+    (id, tournament_edition_id) [unique]
+    player_id
+    group_id
+    federation_code
+  }
+}
+
+Table matches {
+  id varchar [pk]
+  tournament_edition_id varchar [not null]
+  round integer [not null, note: 'must be > 0']
+  bracket match_bracket
+  slot_index integer
+  participant1_id varchar
+  participant2_id varchar
+  participant1_score real
+  participant2_score real
+  winner_id varchar
+  status match_status [not null]
+  scheduled_at bigint
+  venue varchar
+  is_third_place_match boolean [not null, default: false]
+
+  Note: 'winner_id must be one of the two participants; both participants must belong to this edition.'
+
+  indexes {
+    tournament_edition_id
+    participant1_id
+    participant2_id
+    winner_id
+    (tournament_edition_id, round, participant1_id, participant2_id) [unique]
+  }
+}
+
+Table games {
+  match_id varchar [not null]
+  game_index integer [not null, note: 'zero-based']
+  p1_score integer [not null]
+  p2_score integer [not null]
+
+  pk (match_id, game_index)
+}
+
+// --- relationships -------------------------------------------------------
+
+Ref: tournament_editions.tournament_id > tournaments.id [delete: cascade]
+Ref: groups.tournament_edition_id > tournament_editions.id [delete: cascade]
+Ref: participants.tournament_edition_id > tournament_editions.id [delete: cascade]
+Ref: participants.player_id > players.id [delete: cascade]
+Ref: participants.federation_code > federations.code [delete: set null]
+Ref: participants.group_id > groups.id [delete: set null]
+Ref: tournament_tiebreakers.tournament_edition_id > tournament_editions.id [delete: cascade]
+Ref: matches.tournament_edition_id > tournament_editions.id [delete: cascade]
+Ref: matches.participant1_id > participants.id [delete: set null]
+Ref: matches.participant2_id > participants.id [delete: set null]
+Ref: matches.winner_id > participants.id [delete: set null]
+Ref: games.match_id > matches.id [delete: cascade]

@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { TournamentFormat } from '@/types';
+import { useI18n, type I18nKey } from '@/lib/i18n';
 
 interface FormatSelectorProps {
   value: TournamentFormat;
@@ -8,65 +9,70 @@ interface FormatSelectorProps {
 
 const formats: {
   value: TournamentFormat;
-  label: string;
-  description: string;
+  label: I18nKey;
+  description: I18nKey;
 }[] = [
   {
     value: 'single-elimination',
-    label: 'Single Elimination',
-    description: "One loss and you're out",
+    label: 'format.single-elimination',
+    description: 'fmtdesc.single-elimination',
   },
   {
     value: 'double-elimination',
-    label: 'Double Elimination',
-    description: 'Must lose twice to exit',
+    label: 'format.double-elimination',
+    description: 'fmtdesc.double-elimination',
   },
   {
     value: 'round-robin',
-    label: 'Round Robin',
-    description: 'Everyone plays everyone',
+    label: 'format.round-robin',
+    description: 'fmtdesc.round-robin',
   },
   {
     value: 'swiss',
-    label: 'Swiss System',
-    description: 'Paired rounds by record',
+    label: 'format.swiss',
+    description: 'fmtdesc.swiss',
   },
   {
     value: 'group-stage',
-    label: 'Group Stage + Knockout',
-    description: 'Groups then elimination',
+    label: 'format.group-stage',
+    description: 'fmtdesc.group-stage',
   },
   {
-    value: 'league',
-    label: 'League',
-    description: 'Season-based with standings',
+    value: 'double-round-robin',
+    label: 'format.double-round-robin',
+    description: 'fmtdesc.double-round-robin',
   },
 ];
 
 export const FormatSelector: FC<FormatSelectorProps> = ({
   value,
   onChange,
-}) => (
-  <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
-    {formats.map((f) => (
-      <label
-        key={f.value}
-        className={`border-base-content/20 flex cursor-pointer flex-col rounded-lg border p-3 transition-colors ${
-          value === f.value
-            ? 'bg-primary/10 border-primary'
-            : 'hover:bg-base-200'
-        }`}>
-        <input
-          type="radio"
-          name="format"
-          value={f.value}
-          checked={value === f.value}
-          onChange={() => onChange(f.value)}
-          className="hidden"
-        />
-        <span className="text-sm font-medium">{f.label}</span>
-        <span className="text-base-content/50 text-xs">{f.description}</span>
-      </label>
-    ))}
-  </div>
-);
+}) => {
+  const { t } = useI18n();
+  return (
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+      {formats.map((f) => (
+        <label
+          key={f.value}
+          className={`border-base-content/20 flex cursor-pointer flex-col rounded-lg border p-3 transition-colors ${
+            value === f.value
+              ? 'bg-primary/10 border-primary'
+              : 'hover:bg-base-200'
+          }`}>
+          <input
+            type="radio"
+            name="format"
+            value={f.value}
+            checked={value === f.value}
+            onChange={() => onChange(f.value)}
+            className="hidden"
+          />
+          <span className="text-sm font-medium">{t(f.label)}</span>
+          <span className="text-base-content/50 text-xs">
+            {t(f.description)}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
+};

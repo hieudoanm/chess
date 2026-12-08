@@ -72,7 +72,7 @@ describe('TournamentList', () => {
     );
     expect(screen.getByText('No tournaments yet')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Create Tournament' })
+      screen.getByRole('link', { name: 'New Tournament' })
     ).toBeInTheDocument();
   });
 });

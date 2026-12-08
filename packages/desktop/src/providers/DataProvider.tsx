@@ -71,6 +71,39 @@ interface DataContextValue {
 
 const DataContext = createContext<DataContextValue | null>(null);
 
+const SAMPLE_SEED_VERSION = 8;
+const SEED_VERSION_KEY = 'swiss-manager.sample-seed-version';
+
+const seedSamples = async (): Promise<void> => {
+  for (const tournament of sampleTournaments) {
+    await db.createTournament(tournament);
+  }
+  await db.createParticipants(sampleParticipants);
+  await db.createMatches(sampleMatches);
+  for (const group of sampleGroups) {
+    await db.createGroup(group);
+  }
+};
+
+const loadAll = async () => {
+  const tournaments = await db.getAllTournaments();
+  const [participants, matches, groups, snapshots] = await Promise.all([
+    Promise.all(tournaments.map((t) => db.getParticipants(t.id))).then((r) =>
+      r.flat()
+    ),
+    Promise.all(tournaments.map((t) => db.getMatches(t.id))).then((r) =>
+      r.flat()
+    ),
+    Promise.all(tournaments.map((t) => db.getGroups(t.id))).then((r) =>
+      r.flat()
+    ),
+    Promise.all(tournaments.map((t) => db.getSnapshots(t.id))).then((r) =>
+      r.flat()
+    ),
+  ]);
+  return { tournaments, participants, matches, groups, snapshots };
+};
+
 export const useData = (): DataContextValue => {
   const ctx = useContext(DataContext);
   if (!ctx) throw new Error('useData must be used within DataProvider');
@@ -89,47 +122,49 @@ export const DataProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const refresh = useCallback(() => {
     refreshPromiseRef.current ??= (async () => {
       setLoading(true);
-      let [t, p, m, g] = await Promise.all([
-        db.getAllTournaments(),
-        db.getAllTournaments().then(async (ts) => {
-          const all: Participant[] = [];
-          for (const tournament of ts) {
-            all.push(...(await db.getParticipants(tournament.id)));
+      let data = await loadAll();
+      let { tournaments: t, participants: p, matches: m, groups: g } = data;
+      let s = data.snapshots;
+
+      const seedVersion = window.localStorage.getItem(SEED_VERSION_KEY);
+      const hasSamples = t.some((x) => x.isSample);
+      if (hasSamples && seedVersion !== String(SAMPLE_SEED_VERSION)) {
+        // Sample data changed (e.g. chess-only reseed): drop stale samples
+        // and their children, then reseed. User tournaments are untouched.
+        for (const old of t.filter((x) => x.isSample)) {
+          for (const x of p.filter((y) => y.tournamentId === old.id)) {
+            await db.deleteParticipant(x.id);
           }
-          return all;
-        }),
-        db.getAllTournaments().then(async (ts) => {
-          const all: Match[] = [];
-          for (const tournament of ts) {
-            all.push(...(await db.getMatches(tournament.id)));
+          for (const x of m.filter((y) => y.tournamentId === old.id)) {
+            await db.deleteMatch(x.id);
           }
-          return all;
-        }),
-        db.getAllTournaments().then(async (ts) => {
-          const all: Group[] = [];
-          for (const tournament of ts) {
-            all.push(...(await db.getGroups(tournament.id)));
+          for (const x of g.filter((y) => y.tournamentId === old.id)) {
+            await db.deleteGroup(x.id);
           }
-          return all;
-        }),
-      ]);
-      const s = await db.getAllTournaments().then(async (ts) => {
-        const all: StandingSnapshot[] = [];
-        for (const tournament of ts) {
-          all.push(...(await db.getSnapshots(tournament.id)));
+          for (const x of s.filter((y) => y.tournamentId === old.id)) {
+            await db.deleteSnapshot(x.id);
+          }
+          await db.deleteTournament(old.id);
         }
-        return all;
-      });
+        await seedSamples();
+        window.localStorage.setItem(
+          SEED_VERSION_KEY,
+          String(SAMPLE_SEED_VERSION)
+        );
+        data = await loadAll();
+        t = data.tournaments;
+        p = data.participants;
+        m = data.matches;
+        g = data.groups;
+        s = data.snapshots;
+      }
 
       if (t.length === 0) {
-        for (const tournament of sampleTournaments) {
-          await db.createTournament(tournament);
-        }
-        await db.createParticipants(sampleParticipants);
-        await db.createMatches(sampleMatches);
-        for (const group of sampleGroups) {
-          await db.createGroup(group);
-        }
+        await seedSamples();
+        window.localStorage.setItem(
+          SEED_VERSION_KEY,
+          String(SAMPLE_SEED_VERSION)
+        );
         t = sampleTournaments;
         p = sampleParticipants;
         m = sampleMatches;

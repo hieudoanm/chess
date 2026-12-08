@@ -44,14 +44,14 @@ describe('templates', () => {
       maxParticipants: 8,
     });
     saveTemplate({
-      name: 'League',
+      name: 'Double Round-Robin',
       description: '',
-      format: 'league',
+      format: 'double-round-robin',
       maxParticipants: 32,
     });
 
     const remaining = deleteTemplate(first.id);
-    expect(remaining.map((t) => t.name)).toEqual(['League']);
+    expect(remaining.map((t) => t.name)).toEqual(['Double Round-Robin']);
     expect(getTemplates()).toHaveLength(1);
   });
 });

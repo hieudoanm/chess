@@ -14,5 +14,5 @@ export const formatLabel: Record<string, string> = {
   'round-robin': 'Round Robin',
   swiss: 'Swiss System',
   'group-stage': 'Group Stage + Knockout',
-  league: 'League',
+  'double-round-robin': 'Double Round-Robin',
 };

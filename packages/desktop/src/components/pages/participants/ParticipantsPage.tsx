@@ -5,10 +5,10 @@ import { Suspense, useState, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useData } from '@/providers/DataProvider';
-import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
 import { AddParticipantForm } from './AddParticipantForm';
 import { BatchAddForm } from './BatchAddForm';
 import { ParticipantList } from './ParticipantList';
+import { useI18n } from '@/lib/i18n';
 import { GroupAssignment } from './GroupAssignment';
 import { ParticipantProfileModal } from './ParticipantProfileModal';
 import { assignGroups } from '@/lib/formats';
@@ -16,6 +16,7 @@ import { importParticipantsFromCSV, readFileAsText } from '@/lib/import';
 import type { Participant } from '@/types';
 
 const ParticipantsPageContent: FC = () => {
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
   const csvInputRef = useRef<HTMLInputElement>(null);
@@ -61,9 +62,10 @@ const ParticipantsPageContent: FC = () => {
     useState<Participant | null>(null);
 
   const getParticipantName = (participantId: string | null): string => {
-    if (!participantId) return 'TBD';
+    if (!participantId) return t('common.tbd');
     return (
-      tournamentParticipants.find((p) => p.id === participantId)?.name ?? 'TBD'
+      tournamentParticipants.find((p) => p.id === participantId)?.name ??
+      t('common.tbd')
     );
   };
 
@@ -210,9 +212,11 @@ const ParticipantsPageContent: FC = () => {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center px-6">
         <p className="mb-4 text-6xl">⚠️</p>
-        <h2 className="text-base-content/50 mb-2">Tournament not found</h2>
+        <h2 className="text-base-content/50 mb-2">
+          {t('tournament.notFound')}
+        </h2>
         <Link href="/" className="btn btn-primary btn-sm mt-4">
-          Go to Dashboard
+          {t('match.goDashboard')}
         </Link>
       </div>
     );
@@ -221,8 +225,8 @@ const ParticipantsPageContent: FC = () => {
   const isGroupStage = tournament.format === 'group-stage';
 
   return (
-    <div className="flex min-h-dvh flex-col pb-20">
-      <main className="container mx-auto flex flex-1 flex-col gap-4 p-6">
+    <div className="flex min-h-dvh flex-col">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-6 sm:px-6">
         <AddParticipantForm
           value={newName}
           onChange={setNewName}
@@ -237,12 +241,12 @@ const ParticipantsPageContent: FC = () => {
           <button
             onClick={() => setShowBatch(!showBatch)}
             className="btn btn-ghost btn-sm">
-            {showBatch ? 'Hide Batch' : 'Batch Add'}
+            {showBatch ? t('players.hideBatch') : t('players.batch')}
           </button>
           <button
             onClick={() => csvInputRef.current?.click()}
             className="btn btn-ghost btn-sm">
-            Import CSV
+            {t('players.import')}
           </button>
           <input
             ref={csvInputRef}
@@ -265,17 +269,17 @@ const ParticipantsPageContent: FC = () => {
 
         {tournamentParticipants.length > 0 && (
           <div className="border-base-content/10 bg-base-200 rounded-2xl border p-4">
-            <h3 className="mb-3 text-sm font-medium">Seeding</h3>
+            <h3 className="mb-3 text-sm font-medium">{t('players.seeding')}</h3>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={handleAutoSeedByRating}
                 className="btn btn-ghost btn-sm">
-                Auto-seed by Rating
+                {t('players.autoSeed')}
               </button>
               <button
                 onClick={handleRandomizeSeeds}
                 className="btn btn-ghost btn-sm">
-                Randomize Seeds
+                {t('players.randomSeeds')}
               </button>
             </div>
           </div>
@@ -283,7 +287,7 @@ const ParticipantsPageContent: FC = () => {
 
         {isGroupStage && (
           <div className="border-base-content/10 bg-base-200 rounded-2xl border p-4">
-            <h3 className="mb-3 text-sm font-medium">Groups</h3>
+            <h3 className="mb-3 text-sm font-medium">{t('players.groups')}</h3>
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <input
                 type="number"
@@ -294,12 +298,12 @@ const ParticipantsPageContent: FC = () => {
                   setGroupCount(Math.max(1, Number(e.target.value) || 1))
                 }
                 className="input input-bordered input-sm w-20 text-center"
-                aria-label="Number of groups"
+                aria-label={t('players.groups')}
               />
               <button
                 onClick={handleAutoAssignGroups}
                 className="btn btn-primary btn-sm">
-                Auto-assign Groups
+                {t('players.autoGroups')}
               </button>
             </div>
             <GroupAssignment
@@ -322,12 +326,10 @@ const ParticipantsPageContent: FC = () => {
 
         {tournamentParticipants.length === 0 && (
           <div className="text-base-content/50 py-8 text-center text-sm">
-            No participants yet. Add some to get started.
+            {t('players.emptyHint')}
           </div>
         )}
       </main>
-
-      <Navbar items={NAV_ITEMS} />
 
       <ParticipantProfileModal
         participant={selectedParticipant}

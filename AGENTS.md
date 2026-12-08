@@ -12,6 +12,9 @@ Next.js landing site.
   SQLite persistence via `rusqlite`
 - `crates/swiss-cli` (`swiss-cli`) — `swiss-manager` binary: tournament/player/
   pair/result/standings/export commands
+- `packages/data` — CSV seed data (source of truth for sample tournaments,
+  players, matches, groups, federations) plus a Python/uv project that ports
+  it into a normalized relational SQLite database; see its `README.md`
 - `packages/desktop` (`swiss-manager-desktop`) — Tauri 2 + Next.js 16 static
   export; SQLite via `tauri-plugin-sql` (IndexedDB fallback in browser dev);
   `src-tauri/` Rust shell builds separately (own AGENTS.md)

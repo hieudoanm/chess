@@ -9,25 +9,23 @@ import type {
 export const DEFAULT_BEST_OF: BestOf = 1;
 
 export const DEFAULT_TIEBREAKERS: Tiebreaker[] = [
-  'points',
-  'wins',
-  'goal-difference',
-  'head-to-head',
+  'buchholz',
+  'sonneborn-berger',
+  'average',
+  'progress',
 ];
 
 export const scoringRuleLabel: Record<MatchScoringRule, string> = {
   standard: 'Standard',
-  sets: 'Sets (match points)',
-  'penalty-shootout': 'Penalty shootout',
-  'golden-goal': 'Golden goal',
+  sets: 'Games (match points)',
 };
 
 export const tiebreakerLabel: Record<Tiebreaker, string> = {
-  points: 'Points',
-  wins: 'Wins',
-  'goal-difference': 'Goal difference',
+  buchholz: 'Buchholz',
+  'sonneborn-berger': 'Sonneborn-Berger',
+  average: 'Average opponent score',
+  progress: 'Progress',
   'head-to-head': 'Head-to-head',
-  scored: 'Points scored',
 };
 
 export const neededSetWins = (bestOf: BestOf): number => Math.ceil(bestOf / 2);
@@ -62,7 +60,7 @@ export const getAggregateScores = (
 
 export interface ResolvedResult {
   winnerId: string | null;
-  decidedBy: 'sets' | 'penalties' | 'score' | null;
+  decidedBy: 'sets' | 'score' | null;
 }
 
 export const resolveMatchResult = (
@@ -73,8 +71,6 @@ export const resolveMatchResult = (
     | 'sets'
     | 'participant1Score'
     | 'participant2Score'
-    | 'penaltyScore1'
-    | 'penaltyScore2'
   >,
   opts: { scoringRule?: MatchScoringRule } = {}
 ): ResolvedResult => {
@@ -85,24 +81,6 @@ export const resolveMatchResult = (
   }
 
   const hasSets = !!match.sets && match.sets.length > 0;
-
-  if (
-    p1Score === p2Score &&
-    opts.scoringRule === 'penalty-shootout' &&
-    match.penaltyScore1 !== null &&
-    match.penaltyScore2 !== null &&
-    match.penaltyScore1 !== undefined &&
-    match.penaltyScore2 !== undefined &&
-    match.penaltyScore1 !== match.penaltyScore2
-  ) {
-    return {
-      winnerId:
-        match.penaltyScore1 > match.penaltyScore2
-          ? match.participant1Id
-          : match.participant2Id,
-      decidedBy: 'penalties',
-    };
-  }
 
   if (p1Score !== p2Score) {
     return {
@@ -137,20 +115,7 @@ export const getMatchPoints = (
   const myScore = isP1 ? p1Score : p2Score;
   const theirScore = isP1 ? p2Score : p1Score;
 
-  if (myScore === theirScore) {
-    if (
-      opts.scoringRule === 'penalty-shootout' &&
-      match.penaltyScore1 !== null &&
-      match.penaltyScore1 !== undefined &&
-      match.penaltyScore2 !== null &&
-      match.penaltyScore2 !== undefined &&
-      match.penaltyScore1 !== match.penaltyScore2
-    ) {
-      const winnerIsP1 = match.penaltyScore1 > match.penaltyScore2;
-      return isP1 === winnerIsP1 ? pointsPerWin : 0;
-    }
-    return 1;
-  }
+  if (myScore === theirScore) return 1;
 
   const won = myScore > theirScore;
 
@@ -175,18 +140,6 @@ export const formatMatchScore = (match: Match): ScoreDisplay => {
   if (p1Score === null || p2Score === null) return { main: '-' };
 
   const main = `${p1Score} : ${p2Score}`;
-
-  if (
-    match.penaltyScore1 !== null &&
-    match.penaltyScore1 !== undefined &&
-    match.penaltyScore2 !== null &&
-    match.penaltyScore2 !== undefined
-  ) {
-    return {
-      main,
-      detail: `P ${match.penaltyScore1}-${match.penaltyScore2}`,
-    };
-  }
 
   if (match.sets && match.sets.length > 0) {
     return {

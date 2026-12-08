@@ -47,12 +47,12 @@ export const MatchCard = ({
 
       <div className="space-y-1">
         <div
-          className={`flex items-center justify-between ${winnerId === match.participant1Id ? 'text-primary font-bold' : ''}`}>
+          className={`flex items-center justify-between ${winnerId !== null && winnerId === match.participant1Id ? 'text-primary font-bold' : ''}`}>
           <span className="truncate">{name1}</span>
           {isCompleted && <span className="font-mono text-sm">{score1}</span>}
         </div>
         <div
-          className={`flex items-center justify-between ${winnerId === match.participant2Id ? 'text-primary font-bold' : ''}`}>
+          className={`flex items-center justify-between ${winnerId !== null && winnerId === match.participant2Id ? 'text-primary font-bold' : ''}`}>
           <span className="truncate">{name2}</span>
           {isCompleted && <span className="font-mono text-sm">{score2}</span>}
         </div>

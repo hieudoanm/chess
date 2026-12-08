@@ -19,9 +19,7 @@ test('loads tournament detail', async ({ page }) => {
 
 test('displays tournament overview', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await expect(
-    page.locator('text=Manchester City won their 8th FA Cup')
-  ).toBeVisible();
+  await expect(page.locator('text=Sindarov won the World Cup')).toBeVisible();
 });
 
 test('has tab bar', async ({ page }) => {

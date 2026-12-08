@@ -7,7 +7,7 @@ pub enum Format {
     SingleElimination,
     DoubleElimination,
     GroupStage,
-    League,
+    DoubleRoundRobin,
 }
 
 impl Format {
@@ -18,7 +18,7 @@ impl Format {
             "single_elimination" | "single-elimination" => Self::SingleElimination,
             "double_elimination" | "double-elimination" => Self::DoubleElimination,
             "group_stage" | "group-stage" => Self::GroupStage,
-            "league" => Self::League,
+            "double_round_robin" | "double-round-robin" => Self::DoubleRoundRobin,
             _ => return None,
         })
     }
@@ -30,7 +30,7 @@ impl Format {
             Self::SingleElimination => "single_elimination",
             Self::DoubleElimination => "double_elimination",
             Self::GroupStage => "group_stage",
-            Self::League => "league",
+            Self::DoubleRoundRobin => "double_round_robin",
         }
     }
 }

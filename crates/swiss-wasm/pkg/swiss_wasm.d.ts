@@ -30,7 +30,7 @@ export function round_robin_json(players_json: string, rounds: number): string;
 /**
  * Full planned schedule for any format.
  * `format`: swiss | round_robin | single_elimination | double_elimination |
- * group_stage | league. `opts_json`: ScheduleOpts { rounds, groups,
+ * group_stage | double_round_robin. `opts_json`: ScheduleOpts { rounds, groups,
  * third_place, legs, current_round }.
  * Output: Schedule { rounds: [{round, bracket?, pairs: [{white, black?,
  * bye, third_place?, group?}]}], groups: [{name, members}] } where slots

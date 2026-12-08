@@ -105,7 +105,7 @@ describe('ParticipantProfileModal', () => {
     expect(screen.getByText('Seed: -')).toBeInTheDocument();
     expect(screen.queryByText(/Rating:/)).not.toBeInTheDocument();
     expect(screen.getByText('- : -')).toBeInTheDocument();
-    expect(screen.getByText('scheduled')).toBeInTheDocument();
+    expect(screen.getByText('Scheduled')).toBeInTheDocument();
   });
 
   it('sorts recent matches by round descending', () => {

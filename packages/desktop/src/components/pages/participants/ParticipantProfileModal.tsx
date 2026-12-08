@@ -1,7 +1,16 @@
 'use client';
 
 import { useMemo, type FC } from 'react';
-import type { Match, Participant } from '@/types';
+import type { Match, MatchStatus, Participant } from '@/types';
+import { useI18n, type I18nKey } from '@/lib/i18n';
+
+const statusI18n: Record<MatchStatus, I18nKey> = {
+  scheduled: 'status.scheduled',
+  'in-progress': 'status.in-progress',
+  completed: 'status.completed',
+  postponed: 'status.postponed',
+  walkover: 'status.walkover',
+};
 
 interface ParticipantProfileModalProps {
   participant: Participant | null;
@@ -24,6 +33,7 @@ export const ParticipantProfileModal: FC<ParticipantProfileModalProps> = ({
   getParticipantName,
   onClose,
 }) => {
+  const { t } = useI18n();
   const involvedMatches = useMemo(
     () =>
       participant
@@ -59,21 +69,21 @@ export const ParticipantProfileModal: FC<ParticipantProfileModalProps> = ({
         <h3 className="text-lg font-semibold">{participant.name}</h3>
         <div className="mt-2 flex flex-wrap gap-2">
           <span className="badge badge-sm badge-outline">
-            Seed: {participant.seed ?? '-'}
+            {t('players.seed')}: {participant.seed ?? '-'}
           </span>
           {participant.rating !== undefined && (
             <span className="badge badge-sm badge-outline">
-              Rating: {participant.rating}
+              {t('players.rating')}: {participant.rating}
             </span>
           )}
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-2 text-center">
           {[
-            ['Played', stats.played],
-            ['Won', stats.won],
-            ['Drawn', stats.drawn],
-            ['Lost', stats.lost],
+            [t('stats.played'), stats.played],
+            [t('stats.won'), stats.won],
+            [t('stats.drawn'), stats.drawn],
+            [t('stats.lost'), stats.lost],
           ].map(([label, value]) => (
             <div
               key={label}
@@ -84,10 +94,14 @@ export const ParticipantProfileModal: FC<ParticipantProfileModalProps> = ({
           ))}
         </div>
 
-        <h4 className="mt-4 mb-2 text-sm font-medium">Recent Matches</h4>
+        <h4 className="mt-4 mb-2 text-sm font-medium">
+          {t('profile.recentMatches')}
+        </h4>
         <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
           {involvedMatches.length === 0 && (
-            <p className="text-base-content/50 text-xs">No matches yet.</p>
+            <p className="text-base-content/50 text-xs">
+              {t('profile.noMatches')}
+            </p>
           )}
           {involvedMatches.slice(0, 8).map((m) => {
             const opponentId =
@@ -118,7 +132,7 @@ export const ParticipantProfileModal: FC<ParticipantProfileModalProps> = ({
                   </span>
                   <span
                     className={`badge badge-xs ${statusBadgeClass[m.status]}`}>
-                    {m.status}
+                    {t(statusI18n[m.status])}
                   </span>
                 </span>
               </div>
@@ -128,7 +142,7 @@ export const ParticipantProfileModal: FC<ParticipantProfileModalProps> = ({
 
         <div className="modal-action">
           <button onClick={onClose} className="btn btn-ghost btn-sm">
-            Close
+            {t('common.close')}
           </button>
         </div>
       </div>

@@ -1,14 +1,22 @@
 import type { FC } from 'react';
 import type { Tiebreaker } from '@/types';
-import { tiebreakerLabel } from '@/lib/match-rules';
+import { useI18n, type I18nKey } from '@/lib/i18n';
 
 const ALL_TIEBREAKERS: Tiebreaker[] = [
-  'points',
-  'wins',
-  'goal-difference',
+  'buchholz',
+  'sonneborn-berger',
+  'average',
+  'progress',
   'head-to-head',
-  'scored',
 ];
+
+const tbKeys: Record<Tiebreaker, I18nKey> = {
+  buchholz: 'tb.buchholz',
+  'sonneborn-berger': 'tb.sonnebornBerger',
+  average: 'tb.average',
+  progress: 'tb.progress',
+  'head-to-head': 'tb.headToHead',
+};
 
 interface TiebreakerListProps {
   value: Tiebreaker[];
@@ -19,6 +27,7 @@ export const TiebreakerList: FC<TiebreakerListProps> = ({
   value,
   onChange,
 }) => {
+  const { t } = useI18n();
   const move = (index: number, dir: -1 | 1): void => {
     const target = index + dir;
     if (target < 0 || target >= value.length) return;
@@ -44,12 +53,12 @@ export const TiebreakerList: FC<TiebreakerListProps> = ({
           key={tb}
           className="border-base-content/10 flex items-center gap-2 rounded-lg border px-3 py-2">
           <span className="text-base-content/50 text-xs">{i + 1}.</span>
-          <span className="flex-1 text-sm">{tiebreakerLabel[tb]}</span>
+          <span className="flex-1 text-sm">{t(tbKeys[tb])}</span>
           <button
             type="button"
             onClick={() => move(i, -1)}
             disabled={i === 0}
-            aria-label={`Move ${tiebreakerLabel[tb]} up`}
+            aria-label={`Move ${t(tbKeys[tb])} up`}
             className="btn btn-ghost btn-xs">
             ↑
           </button>
@@ -57,14 +66,14 @@ export const TiebreakerList: FC<TiebreakerListProps> = ({
             type="button"
             onClick={() => move(i, 1)}
             disabled={i === value.length - 1}
-            aria-label={`Move ${tiebreakerLabel[tb]} down`}
+            aria-label={`Move ${t(tbKeys[tb])} down`}
             className="btn btn-ghost btn-xs">
             ↓
           </button>
           <button
             type="button"
             onClick={() => remove(tb)}
-            aria-label={`Remove ${tiebreakerLabel[tb]}`}
+            aria-label={`Remove ${t(tbKeys[tb])}`}
             className="btn btn-ghost btn-xs text-error">
             ×
           </button>
@@ -78,7 +87,7 @@ export const TiebreakerList: FC<TiebreakerListProps> = ({
               type="button"
               onClick={() => add(tb)}
               className="btn btn-ghost btn-xs">
-              + {tiebreakerLabel[tb]}
+              + {t(tbKeys[tb])}
             </button>
           ))}
         </div>

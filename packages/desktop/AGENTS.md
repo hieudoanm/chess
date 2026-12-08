@@ -29,9 +29,21 @@ Reference docs in `docs/`:
 pnpm install
 pnpm dev          # Next.js dev server
 pnpm run format   # prettier incl. prettier-plugin-tailwindcss
+pnpm gen:sample   # regenerate src/lib/sample-data.ts from ../data/csv/*.csv
 pnpm tauri:dev    # run the Tauri shell
 pnpm tauri:build  # build desktop bundles
 ```
+
+Seed/sample data lives in `packages/data/csv/*.csv` (source of truth, one file
+per SQLite table with snake_case columns: `federations`, `players` — unique
+people — `tournaments` — competition series — `tournament_editions` — one
+running of a series — `tournament_tiebreakers`, `groups`, `participants` —
+edition entries linking players to editions — `matches`, `games`). `federations`
+is reference-only, not consumed by the app, and catalogue-only editions (no
+participants or matches) are not emitted. The DB/CSV say `games`; the
+`Match.sets` field in the app is the same thing. Edit the CSVs, then run
+`pnpm gen:sample` to regenerate `src/lib/sample-data.ts`; never edit that file
+by hand.
 
 ## Conventions
 
@@ -69,3 +81,14 @@ diff only re-creates the uncommitted change; committing it with your work keeps
 the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during
+`next dev` or `next build` are part of the `experimental.agentUpgrade` workflow.
+Follow these reminders' instructions while respecting user instructions
+declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

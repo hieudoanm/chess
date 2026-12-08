@@ -77,7 +77,7 @@ describe('exportToSQLite', () => {
       id: 't2',
       name: 'Min',
       description: '',
-      format: 'league',
+      format: 'double-round-robin',
       status: 'draft',
       maxParticipants: 4,
       createdAt: 0,

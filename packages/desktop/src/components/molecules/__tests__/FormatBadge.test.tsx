@@ -9,6 +9,6 @@ describe('FormatBadge', () => {
 
   it('renders the swiss label', () => {
     render(<FormatBadge format="swiss" />);
-    expect(screen.getByText('Swiss')).toBeInTheDocument();
+    expect(screen.getByText('Swiss System')).toBeInTheDocument();
   });
 });

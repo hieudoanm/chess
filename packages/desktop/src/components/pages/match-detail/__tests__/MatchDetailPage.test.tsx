@@ -155,7 +155,7 @@ describe('MatchDetailPage', () => {
     mockSearchParams = { id: 'm1' };
     mockData.matches = [match({ participant2Id: null })];
     render(<MatchDetailPage />);
-    expect(screen.queryByText('Set Winner')).not.toBeInTheDocument();
+    expect(screen.queryByText('Winner')).not.toBeInTheDocument();
     expect(screen.getByText('TBD')).toBeInTheDocument();
   });
 
@@ -172,15 +172,15 @@ describe('MatchDetailPage', () => {
       }),
     ];
     render(<MatchDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add Set' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Add Set' }));
-    fireEvent.change(screen.getByLabelText('Set 1 player 1 score'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Add Game' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Game' }));
+    fireEvent.change(screen.getByLabelText('Game 1 player 1 score'), {
       target: { value: '3' },
     });
-    fireEvent.change(screen.getByLabelText('Set 1 player 2 score'), {
+    fireEvent.change(screen.getByLabelText('Game 1 player 2 score'), {
       target: { value: '1' },
     });
-    fireEvent.change(screen.getByLabelText('Set 2 player 2 score'), {
+    fireEvent.change(screen.getByLabelText('Game 2 player 2 score'), {
       target: { value: '0' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -213,67 +213,6 @@ describe('MatchDetailPage', () => {
     await waitFor(() =>
       expect(mockData.updateMatch).toHaveBeenCalledWith(
         expect.objectContaining({ sets: undefined })
-      )
-    );
-  });
-
-  it('saves penalty shootout scores with a standard score entry', async () => {
-    mockSearchParams = { id: 'm1' };
-    mockData.tournaments = [tournament({ scoringRule: 'penalty-shootout' })];
-    mockData.matches = [match()];
-    render(<MatchDetailPage />);
-    fireEvent.change(screen.getByLabelText('Penalty player 1 score'), {
-      target: { value: '4' },
-    });
-    fireEvent.change(screen.getByLabelText('Penalty player 2 score'), {
-      target: { value: '3' },
-    });
-    const inputs = screen.getAllByRole('spinbutton');
-    fireEvent.change(inputs[0], { target: { value: '1' } });
-    fireEvent.change(inputs[1], { target: { value: '0' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-    await waitFor(() =>
-      expect(mockData.updateMatch).toHaveBeenCalledWith(
-        expect.objectContaining({
-          penaltyScore1: 4,
-          penaltyScore2: 3,
-          participant1Score: 1,
-          participant2Score: 0,
-        })
-      )
-    );
-  });
-
-  it('saves penalty shootout scores alongside sets', async () => {
-    mockSearchParams = { id: 'm1' };
-    mockData.tournaments = [
-      tournament({ bestOf: 3, scoringRule: 'penalty-shootout' }),
-    ];
-    mockData.matches = [match()];
-    render(<MatchDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add Set' }));
-    fireEvent.change(screen.getByLabelText('Set 1 player 1 score'), {
-      target: { value: '2' },
-    });
-    fireEvent.change(screen.getByLabelText('Set 1 player 2 score'), {
-      target: { value: '1' },
-    });
-    fireEvent.change(screen.getByLabelText('Penalty player 1 score'), {
-      target: { value: '5' },
-    });
-    fireEvent.change(screen.getByLabelText('Penalty player 2 score'), {
-      target: { value: '4' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-    await waitFor(() =>
-      expect(mockData.updateMatch).toHaveBeenCalledWith(
-        expect.objectContaining({
-          penaltyScore1: 5,
-          penaltyScore2: 4,
-          sets: [{ p1Score: 2, p2Score: 1 }],
-        })
       )
     );
   });

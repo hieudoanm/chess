@@ -84,6 +84,30 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  data-quality:
+    name: Data - Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        working-directory: packages/data
+        run: uv sync --frozen
+
+      - name: Lint with ruff
+        working-directory: packages/data
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Test data package
+        working-directory: packages/data
+        run: uv run pytest
+
   desktop-tauri-quality:
     name: Desktop Tauri - Quality
     runs-on: ubuntu-latest
@@ -121,6 +145,13 @@ jobs:
       - name: Test desktop
         working-directory: packages/desktop
         run: pnpm run test
+
+      - name: Check sample data is reproducible
+        working-directory: packages/desktop
+        run: |
+          pnpm gen:sample
+          pnpm exec prettier --write src/lib/sample-data.ts
+          git diff --exit-code -- src/lib/sample-data.ts
 
       - name: Install Playwright browsers
         working-directory: packages/desktop

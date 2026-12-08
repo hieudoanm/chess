@@ -2,13 +2,13 @@
 
 import type { FC } from 'react';
 import { useState } from 'react';
-import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
 import { SettingRow } from './SettingRow';
 import { SettingSection } from './SettingSection';
 import type { TournamentFormat } from '@/types';
+import { useI18n } from '@/lib/i18n';
 
 export const SettingsPage: FC = () => {
-  const [language, setLanguage] = useState('en');
+  const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState('nothing');
   const [dateTimeFormat, setDateTimeFormat] = useState('24h');
   const [timezone, setTimezone] = useState('UTC');
@@ -18,37 +18,36 @@ export const SettingsPage: FC = () => {
   const [autoSave, setAutoSave] = useState(true);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center px-6 pt-24 pb-20">
+    <div className="flex min-h-dvh flex-col items-center px-6">
       <p className="text-base-content/50 mb-6 text-xs tracking-[0.2em] uppercase">
-        Settings
+        {t('nav.settings')}
       </p>
 
-      <h1 className="mb-3">Settings</h1>
+      <h1 className="mb-3">{t('nav.settings')}</h1>
 
       <p className="text-base-content/50 mb-10 max-w-sm text-center text-sm">
-        Customize your experience
+        {t('settings.tagline')}
       </p>
 
-      <div className="container mx-auto flex flex-col gap-6">
-        <SettingSection title="Language">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 sm:px-6">
+        <SettingSection title={t('settings.language')}>
           <SettingRow
-            label="Language"
-            description="Select your preferred language">
+            label={t('settings.language')}
+            description={t('settings.languageHint')}>
             <select
               className="select select-bordered select-sm w-40"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}>
+              value={lang}
+              onChange={(e) => setLang(e.target.value as 'en' | 'de')}>
               <option value="en">English</option>
-              <option value="vi">Tieng Viet</option>
-              <option value="ja">Japanese</option>
-              <option value="ko">Korean</option>
-              <option value="zh">Chinese</option>
+              <option value="de">Deutsch</option>
             </select>
           </SettingRow>
         </SettingSection>
 
-        <SettingSection title="Appearance">
-          <SettingRow label="Theme" description="Choose your color theme">
+        <SettingSection title={t('settings.appearance')}>
+          <SettingRow
+            label={t('settings.theme')}
+            description={t('settings.themeHint')}>
             <select
               className="select select-bordered select-sm w-40"
               value={theme}
@@ -64,10 +63,10 @@ export const SettingsPage: FC = () => {
           </SettingRow>
         </SettingSection>
 
-        <SettingSection title="Date & Time">
+        <SettingSection title={t('settings.dateTime')}>
           <SettingRow
-            label="Date/Time Format"
-            description="How dates and times are displayed">
+            label={t('settings.dateTimeFormat')}
+            description={t('settings.dateTimeHint')}>
             <select
               className="select select-bordered select-sm w-40"
               value={dateTimeFormat}
@@ -79,7 +78,9 @@ export const SettingsPage: FC = () => {
             </select>
           </SettingRow>
 
-          <SettingRow label="Timezone" description="Your local timezone">
+          <SettingRow
+            label={t('settings.timezone')}
+            description={t('settings.timezoneHint')}>
             <select
               className="select select-bordered select-sm w-40"
               value={timezone}
@@ -98,28 +99,34 @@ export const SettingsPage: FC = () => {
           </SettingRow>
         </SettingSection>
 
-        <SettingSection title="Tournament Defaults">
+        <SettingSection title={t('settings.defaults')}>
           <SettingRow
-            label="Default Format"
-            description="Pre-selected format when creating">
+            label={t('settings.defaultFormat')}
+            description={t('settings.defaultFormatHint')}>
             <select
               className="select select-bordered select-sm w-40"
               value={defaultFormat}
               onChange={(e) =>
                 setDefaultFormat(e.target.value as TournamentFormat)
               }>
-              <option value="single-elimination">Single Elimination</option>
-              <option value="double-elimination">Double Elimination</option>
-              <option value="round-robin">Round Robin</option>
-              <option value="swiss">Swiss System</option>
-              <option value="group-stage">Group Stage</option>
-              <option value="league">League</option>
+              <option value="single-elimination">
+                {t('format.single-elimination')}
+              </option>
+              <option value="double-elimination">
+                {t('format.double-elimination')}
+              </option>
+              <option value="round-robin">{t('format.round-robin')}</option>
+              <option value="swiss">{t('format.swiss')}</option>
+              <option value="group-stage">{t('format.group-stage')}</option>
+              <option value="double-round-robin">
+                {t('format.double-round-robin')}
+              </option>
             </select>
           </SettingRow>
 
           <SettingRow
-            label="Default Max Participants"
-            description="Pre-selected participant limit">
+            label={t('settings.defaultMax')}
+            description={t('settings.defaultMaxHint')}>
             <select
               className="select select-bordered select-sm w-40"
               value={defaultMaxParticipants}
@@ -135,8 +142,8 @@ export const SettingsPage: FC = () => {
           </SettingRow>
 
           <SettingRow
-            label="Auto-save"
-            description="Automatically save changes">
+            label={t('settings.autoSave')}
+            description={t('settings.autoSaveHint')}>
             <input
               type="checkbox"
               className="toggle toggle-primary toggle-sm"
@@ -146,8 +153,6 @@ export const SettingsPage: FC = () => {
           </SettingRow>
         </SettingSection>
       </div>
-
-      <Navbar items={NAV_ITEMS} />
     </div>
   );
 };

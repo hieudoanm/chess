@@ -23,7 +23,7 @@ enum Commands {
     /// Create a tournament
     New {
         name: String,
-        /// swiss | round-robin | single-elimination | double-elimination | group-stage | league
+        /// swiss | round-robin | single-elimination | double-elimination | group-stage | double-round-robin
         #[arg(long, default_value = "swiss")]
         format: String,
         /// Number of rounds (Swiss only; other formats derive it)
@@ -35,7 +35,7 @@ enum Commands {
         /// Play a third-place match (elimination formats)
         #[arg(long)]
         third_place: bool,
-        /// League legs
+        /// Double-round-robin legs
         #[arg(long, default_value_t = 2)]
         legs: u32,
     },
@@ -82,7 +82,7 @@ enum Commands {
 fn parse_format(s: &str) -> Result<Format> {
     Format::parse(s).ok_or_else(|| {
         anyhow::anyhow!(
-            "unknown format '{}' (use swiss, round-robin, single-elimination, double-elimination, group-stage, league)",
+            "unknown format '{}' (use swiss, round-robin, single-elimination, double-elimination, group-stage, double-round-robin)",
             s
         )
     })
@@ -225,6 +225,6 @@ fn fmt_name(f: &Format) -> &'static str {
         Format::SingleElimination => "single-elimination",
         Format::DoubleElimination => "double-elimination",
         Format::GroupStage => "group-stage",
-        Format::League => "league",
+        Format::DoubleRoundRobin => "double-round-robin",
     }
 }

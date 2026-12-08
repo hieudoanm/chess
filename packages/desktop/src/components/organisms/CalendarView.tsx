@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FC } from 'react';
 import type { Match } from '@/types';
+import { useI18n } from '@/lib/i18n';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -27,6 +28,7 @@ export const CalendarView: FC<CalendarViewProps> = ({
   getParticipantName,
   onReschedule,
 }) => {
+  const { t } = useI18n();
   const today = new Date();
   const [viewDate, setViewDate] = useState(
     () => new Date(today.getFullYear(), today.getMonth(), 1)
@@ -68,7 +70,7 @@ export const CalendarView: FC<CalendarViewProps> = ({
         <button
           onClick={() => moveMonth(-1)}
           className="btn btn-ghost btn-sm"
-          aria-label="Previous month">
+          aria-label={t('calendar.prevMonth')}>
           ‹
         </button>
         <h3 className="text-sm font-medium">
@@ -80,7 +82,7 @@ export const CalendarView: FC<CalendarViewProps> = ({
         <button
           onClick={() => moveMonth(1)}
           className="btn btn-ghost btn-sm"
-          aria-label="Next month">
+          aria-label={t('calendar.nextMonth')}>
           ›
         </button>
       </div>

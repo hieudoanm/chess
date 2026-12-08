@@ -28,6 +28,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { DataProvider, useData } from '@/providers/DataProvider';
 import { db } from '@/lib/db';
+import { sampleTournaments } from '@/lib/sample-data';
 import type { Tournament, Participant, Match, Group } from '@/types';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -102,7 +103,7 @@ describe('useData', () => {
   it('seeds sample data when the database is empty', async () => {
     const { result } = renderHook(() => useData(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.tournaments).toHaveLength(6);
+    expect(result.current.tournaments).toHaveLength(sampleTournaments.length);
     expect(result.current.participants.length).toBeGreaterThan(0);
     expect(result.current.matches.length).toBeGreaterThan(0);
     expect(result.current.groups.length).toBeGreaterThan(0);
@@ -144,7 +145,9 @@ describe('useData', () => {
     });
 
     expect(created?.id).toBeTruthy();
-    expect(result.current.tournaments).toHaveLength(7);
+    expect(result.current.tournaments).toHaveLength(
+      sampleTournaments.length + 1
+    );
     expect(db.createTournament).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'New Cup' })
     );

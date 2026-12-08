@@ -20,12 +20,6 @@ test('can navigate between all pages', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.locator('h1:has-text("Settings")')).toBeVisible();
 
-  await page.goto('/profile');
-  await expect(page.locator('h1:has-text("Profile")')).toBeVisible();
-
-  await page.goto('/version');
-  await expect(page.locator('h1:has-text("Version")')).toBeVisible();
-
   await page.goto('/about');
   await expect(page.locator('text=About').first()).toBeVisible();
 });

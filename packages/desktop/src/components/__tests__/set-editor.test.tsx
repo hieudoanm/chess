@@ -20,11 +20,11 @@ describe('SetEditor', () => {
         saving={false}
       />
     );
-    expect(screen.getByText('Sets (best of 3)')).toBeInTheDocument();
-    expect(screen.getByText('Set 1')).toBeInTheDocument();
-    expect(screen.getByText('Set 2')).toBeInTheDocument();
+    expect(screen.getByText('Games (best of 3)')).toBeInTheDocument();
+    expect(screen.getByText('Game 1')).toBeInTheDocument();
+    expect(screen.getByText('Game 2')).toBeInTheDocument();
     expect(screen.getByText('Save')).toBeInTheDocument();
-    expect(screen.getByText('Add Set')).toBeInTheDocument();
+    expect(screen.getByText('Add Game')).toBeInTheDocument();
   });
 
   it('updates a score in a set', () => {
@@ -38,7 +38,7 @@ describe('SetEditor', () => {
         saving={false}
       />
     );
-    fireEvent.change(screen.getByLabelText('Set 2 player 2 score'), {
+    fireEvent.change(screen.getByLabelText('Game 2 player 2 score'), {
       target: { value: '12' },
     });
     expect(onSetsChange).toHaveBeenCalledWith([
@@ -58,7 +58,7 @@ describe('SetEditor', () => {
         saving={false}
       />
     );
-    fireEvent.click(screen.getByText('Add Set'));
+    fireEvent.click(screen.getByText('Add Game'));
     expect(onSetsChange).toHaveBeenCalledWith([
       { p1Score: '11', p2Score: '8' },
       { p1Score: '9', p2Score: '11' },
@@ -93,7 +93,7 @@ describe('SetEditor', () => {
         saving={false}
       />
     );
-    expect(screen.queryByText('Add Set')).not.toBeInTheDocument();
+    expect(screen.queryByText('Add Game')).not.toBeInTheDocument();
   });
 
   it('shows a spinner while saving', () => {

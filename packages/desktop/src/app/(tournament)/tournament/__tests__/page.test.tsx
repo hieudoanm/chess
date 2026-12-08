@@ -92,6 +92,6 @@ describe('App route', () => {
 
   it('renders the tournament route', () => {
     render(<Route />);
-    expect(screen.getByText('Overview')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Info' })).toBeInTheDocument();
   });
 });

@@ -4,7 +4,7 @@ export type TournamentFormat =
   | 'round-robin'
   | 'swiss'
   | 'group-stage'
-  | 'league';
+  | 'double-round-robin';
 
 export type TournamentStatus =
   'draft' | 'upcoming' | 'in-progress' | 'completed' | 'cancelled';
@@ -13,11 +13,10 @@ export type MatchStatus =
 
 export type BestOf = 1 | 3 | 5;
 
-export type MatchScoringRule =
-  'standard' | 'sets' | 'penalty-shootout' | 'golden-goal';
+export type MatchScoringRule = 'standard' | 'sets';
 
 export type Tiebreaker =
-  'points' | 'wins' | 'goal-difference' | 'head-to-head' | 'scored';
+  'buchholz' | 'sonneborn-berger' | 'average' | 'progress' | 'head-to-head';
 
 export interface MatchSet {
   p1Score: number;
@@ -36,6 +35,8 @@ export interface Tournament {
   startDate?: number;
   endDate?: number;
   isSample?: boolean;
+  year?: number;
+  venue?: string;
   bestOf?: BestOf;
   scoringRule?: MatchScoringRule;
   thirdPlacePlayoff?: boolean;
@@ -46,11 +47,14 @@ export interface Participant {
   id: string;
   tournamentId: string;
   name: string;
+  familyName?: string;
+  givenName?: string;
   seed?: number;
   rating?: number;
   title?: string;
   fideId?: number;
   groupId?: string;
+  federation?: string;
 }
 
 export interface Match {
@@ -67,8 +71,6 @@ export interface Match {
   scheduledAt?: number;
   venue?: string;
   sets?: MatchSet[];
-  penaltyScore1?: number | null;
-  penaltyScore2?: number | null;
   isThirdPlaceMatch?: boolean;
   /// Position within the swiss-core PlannedRound (upsert key with `round`).
   slotIndex?: number;
@@ -93,6 +95,10 @@ export interface Standing {
   lost: number;
   points: number;
   position: number;
+  buchholz?: number;
+  sonnebornBerger?: number;
+  averageScore?: number;
+  progress?: number;
 }
 
 export interface StandingSnapshot {

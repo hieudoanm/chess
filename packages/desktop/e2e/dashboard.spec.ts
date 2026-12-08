@@ -32,7 +32,7 @@ test('loads successfully', async ({ page }) => {
 
 test('displays tournaments', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('text=FA Cup')).toBeVisible();
+  await expect(page.locator('text=FIDE World Cup')).toBeVisible();
 });
 
 test('has search input', async ({ page }) => {
@@ -56,8 +56,8 @@ test('has Create button', async ({ page }) => {
 
 test('search filters tournaments', async ({ page }) => {
   await page.goto('/');
-  await page.locator('input[placeholder*="Search"]').fill('FA Cup');
-  await expect(page.locator('text=FA Cup')).toBeVisible();
+  await page.locator('input[placeholder*="Search"]').fill('FIDE World Cup');
+  await expect(page.locator('text=FIDE World Cup')).toBeVisible();
 });
 
 test('status filter shows matching tournaments', async ({ page }) => {
@@ -68,7 +68,7 @@ test('status filter shows matching tournaments', async ({ page }) => {
 
 test('can clear search', async ({ page }) => {
   await page.goto('/');
-  await page.locator('input[placeholder*="Search"]').fill('FA Cup');
+  await page.locator('input[placeholder*="Search"]').fill('FIDE World Cup');
   await page.locator('input[placeholder*="Search"]').fill('');
 });
 

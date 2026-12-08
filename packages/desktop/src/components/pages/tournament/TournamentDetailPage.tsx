@@ -6,22 +6,33 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useData } from '@/providers/DataProvider';
 import { syncSchedule, tournamentStandings } from '@/lib/schedule';
+import { useI18n } from '@/lib/i18n';
+import { PairingsView } from './PairingsView';
 import type { Standing } from '@/types';
-import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
 import { OverviewView } from './OverviewView';
 import { BracketView } from './BracketView';
 import { StandingsView } from './StandingsView';
 import { MatchesView } from './MatchesView';
 import { ParticipantsView } from './ParticipantsView';
 
-type Tab = 'overview' | 'bracket' | 'standings' | 'matches' | 'participants';
+type Tab =
+  | 'pairings'
+  | 'standings'
+  | 'bracket'
+  | 'matches'
+  | 'participants'
+  | 'overview';
 
-const tabs: { label: string; value: Tab }[] = [
-  { label: 'Overview', value: 'overview' },
-  { label: 'Bracket', value: 'bracket' },
-  { label: 'Standings', value: 'standings' },
-  { label: 'Matches', value: 'matches' },
-  { label: 'Participants', value: 'participants' },
+const TAB_KEYS: {
+  key: Parameters<ReturnType<typeof useI18n>['t']>[0];
+  value: Tab;
+}[] = [
+  { key: 'nav.pairings', value: 'pairings' },
+  { key: 'nav.standings', value: 'standings' },
+  { key: 'nav.bracket', value: 'bracket' },
+  { key: 'nav.matches', value: 'matches' },
+  { key: 'nav.players', value: 'participants' },
+  { key: 'nav.info', value: 'overview' },
 ];
 
 const TournamentDetailPageContent: FC = () => {
@@ -40,7 +51,8 @@ const TournamentDetailPageContent: FC = () => {
     refresh,
   } = useData();
 
-  const [activeTab, setActiveTab] = useState<Tab>('overview');
+  const { t } = useI18n();
+  const [activeTab, setActiveTab] = useState<Tab | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const tournament = useMemo(
@@ -103,6 +115,9 @@ const TournamentDetailPageContent: FC = () => {
     if (cloned) router.push(`/tournament?id=${cloned.id}`);
   };
 
+  const tab: Tab =
+    activeTab ?? (tournamentMatches.length > 0 ? 'pairings' : 'overview');
+
   if (!id) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center px-6">
@@ -124,26 +139,25 @@ const TournamentDetailPageContent: FC = () => {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col pb-20">
-      <div className="border-base-300 bg-base-100 sticky top-[65px] z-10 border-b px-6">
-        <div className="flex gap-1 overflow-x-auto">
-          {tabs.map((tab) => (
-            <button
-              key={tab.value}
-              onClick={() => setActiveTab(tab.value)}
-              className={`btn btn-sm btn-ghost rounded-b-none ${
-                activeTab === tab.value
-                  ? 'text-primary border-primary border-b-2'
-                  : ''
-              }`}>
-              {tab.label}
-            </button>
-          ))}
+    <div className="flex min-h-dvh flex-col">
+      <div className="border-base-300 bg-base-100 sticky top-14 z-10 border-b">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <div role="tablist" className="tabs tabs-border w-full">
+            {TAB_KEYS.map((tb) => (
+              <button
+                key={tb.value}
+                role="tab"
+                onClick={() => setActiveTab(tb.value)}
+                className={`tab ${tab === tb.value ? 'tab-active' : ''}`}>
+                {t(tb.key)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <main className="container mx-auto flex flex-1 flex-col p-6">
-        {activeTab === 'overview' && (
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-6 sm:px-6">
+        {tab === 'overview' && (
           <OverviewView
             tournament={tournament}
             participants={tournamentParticipants}
@@ -154,7 +168,15 @@ const TournamentDetailPageContent: FC = () => {
           />
         )}
 
-        {activeTab === 'bracket' && (
+        {tab === 'pairings' && (
+          <PairingsView
+            tournament={tournament}
+            matches={tournamentMatches}
+            participants={tournamentParticipants}
+          />
+        )}
+
+        {tab === 'bracket' && (
           <BracketView
             matches={tournamentMatches}
             participants={tournamentParticipants}
@@ -162,14 +184,14 @@ const TournamentDetailPageContent: FC = () => {
           />
         )}
 
-        {activeTab === 'standings' && (
+        {tab === 'standings' && (
           <StandingsView
             standings={standings}
             participants={tournamentParticipants}
           />
         )}
 
-        {activeTab === 'matches' && (
+        {tab === 'matches' && (
           <MatchesView
             matches={tournamentMatches}
             participants={tournamentParticipants}
@@ -177,7 +199,7 @@ const TournamentDetailPageContent: FC = () => {
           />
         )}
 
-        {activeTab === 'participants' && (
+        {tab === 'participants' && (
           <ParticipantsView
             tournament={tournament}
             participants={tournamentParticipants}
@@ -195,7 +217,7 @@ const TournamentDetailPageContent: FC = () => {
             <div className="modal-action">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
-                className="btn btn-ghost">
+                className="btn btn-neutral">
                 Cancel
               </button>
               <button onClick={handleDelete} className="btn btn-error">
@@ -208,8 +230,6 @@ const TournamentDetailPageContent: FC = () => {
           </form>
         </dialog>
       )}
-
-      <Navbar items={NAV_ITEMS} />
     </div>
   );
 };

@@ -77,29 +77,19 @@ describe('DashboardPage', () => {
     render(<DashboardPage />);
     expect(screen.getByText('Alpha Cup')).toBeInTheDocument();
     expect(screen.getByText('Beta Cup')).toBeInTheDocument();
-    expect(screen.getByText('Dashboard')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByPlaceholderText('Search tournaments...'), {
+    fireEvent.change(screen.getByPlaceholderText('Search tournaments…'), {
       target: { value: 'beta' },
     });
     expect(screen.queryByText('Alpha Cup')).not.toBeInTheDocument();
     expect(screen.getByText('Beta Cup')).toBeInTheDocument();
 
-    fireEvent.change(screen.getByPlaceholderText('Search tournaments...'), {
+    fireEvent.change(screen.getByPlaceholderText('Search tournaments…'), {
       target: { value: '' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Completed' }));
     expect(screen.queryByText('Alpha Cup')).not.toBeInTheDocument();
     expect(screen.getByText('Beta Cup')).toBeInTheDocument();
-  });
-
-  it('highlights the create nav item on its route', () => {
-    mockPathname = '/create';
-    render(<DashboardPage />);
-    const create = document.querySelector('a[href="/create"]');
-    expect(create?.className).toContain('btn-primary');
-    const home = document.querySelector('a[href="/"]');
-    expect(home?.className).toContain('btn-ghost');
   });
 
   it('counts participants per tournament', () => {

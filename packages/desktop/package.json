@@ -40,7 +40,8 @@
     "build": "next build",
     "prestart": "kill-port 3000",
     "start": "next start",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "gen:sample": "node scripts/gen-sample-data.mjs"
   },
   "dependencies": {
     "@swiss-manager/wasm": "workspace:*",

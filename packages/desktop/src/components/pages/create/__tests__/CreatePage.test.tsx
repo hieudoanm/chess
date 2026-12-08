@@ -83,7 +83,7 @@ describe('CreatePage', () => {
         bestOf: 1,
         scoringRule: 'standard',
         thirdPlacePlayoff: false,
-        tiebreakers: ['points', 'wins', 'goal-difference', 'head-to-head'],
+        tiebreakers: ['buchholz', 'sonneborn-berger', 'average', 'progress'],
       })
     );
     expect(mockRouter.push).toHaveBeenCalledWith('/');
@@ -140,7 +140,7 @@ describe('CreatePage', () => {
           bestOf: 1,
           scoringRule: 'standard',
           thirdPlacePlayoff: false,
-          tiebreakers: ['points', 'wins', 'goal-difference', 'head-to-head'],
+          tiebreakers: ['buchholz', 'sonneborn-berger', 'average', 'progress'],
         })
       )
     );

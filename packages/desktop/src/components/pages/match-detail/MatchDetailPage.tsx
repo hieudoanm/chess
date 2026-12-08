@@ -5,16 +5,15 @@ import { Suspense, useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useData } from '@/providers/DataProvider';
-import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
 import { resolvePendingMatches, syncSchedule } from '@/lib/schedule';
 import { getAggregateScores, resolveMatchResult } from '@/lib/match-rules';
 import type { Match, MatchSet } from '@/types';
 import { MatchParticipants } from './MatchParticipants';
 import { ScoreEditor } from './ScoreEditor';
 import { SetEditor, type SetRow } from './SetEditor';
-import { PenaltyEditor } from './PenaltyEditor';
 import { WinnerSelector } from './WinnerSelector';
 import { WalkoverSelector } from './WalkoverSelector';
+import { useI18n } from '@/lib/i18n';
 
 type MatchPatch = Partial<
   Omit<
@@ -27,6 +26,7 @@ const parseOptionalNumber = (value: string): number | null =>
   value === '' ? null : Number(value);
 
 const MatchDetailPageContent: FC = () => {
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
 
@@ -43,7 +43,6 @@ const MatchDetailPageContent: FC = () => {
   const bestOf = tournament?.bestOf ?? 1;
   const scoringRule = tournament?.scoringRule ?? 'standard';
   const useSetsEntry = bestOf > 1 || scoringRule === 'sets';
-  const usePenaltyEntry = scoringRule === 'penalty-shootout';
 
   const participant1 = useMemo(
     () =>
@@ -64,16 +63,12 @@ const MatchDetailPageContent: FC = () => {
   const [score1, setScore1] = useState<string>('');
   const [score2, setScore2] = useState<string>('');
   const [sets, setSets] = useState<SetRow[]>([]);
-  const [penalty1, setPenalty1] = useState<string>('');
-  const [penalty2, setPenalty2] = useState<string>('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!match) return;
     setScore1(match.participant1Score?.toString() ?? '');
     setScore2(match.participant2Score?.toString() ?? '');
-    setPenalty1(match.penaltyScore1?.toString() ?? '');
-    setPenalty2(match.penaltyScore2?.toString() ?? '');
     setSets(
       (match.sets ?? []).map((s) => ({
         p1Score: String(s.p1Score),
@@ -123,12 +118,6 @@ const MatchDetailPageContent: FC = () => {
       participant1Score: null,
       participant2Score: null,
     });
-    const penaltyScore1 = usePenaltyEntry
-      ? parseOptionalNumber(penalty1)
-      : null;
-    const penaltyScore2 = usePenaltyEntry
-      ? parseOptionalNumber(penalty2)
-      : null;
     const resolved = resolveMatchResult(
       {
         participant1Id: match!.participant1Id,
@@ -136,8 +125,6 @@ const MatchDetailPageContent: FC = () => {
         sets: parsedSets,
         participant1Score: aggregate.p1Score,
         participant2Score: aggregate.p2Score,
-        penaltyScore1,
-        penaltyScore2,
       },
       { scoringRule }
     );
@@ -148,20 +135,12 @@ const MatchDetailPageContent: FC = () => {
       participant1Score: aggregate.p1Score,
       participant2Score: aggregate.p2Score,
       sets: parsedSets.length > 0 ? parsedSets : undefined,
-      penaltyScore1,
-      penaltyScore2,
     };
   };
 
   const buildStandardPatch = (): MatchPatch => {
     const p1Score = parseOptionalNumber(score1);
     const p2Score = parseOptionalNumber(score2);
-    const penaltyScore1 = usePenaltyEntry
-      ? parseOptionalNumber(penalty1)
-      : null;
-    const penaltyScore2 = usePenaltyEntry
-      ? parseOptionalNumber(penalty2)
-      : null;
     const resolved = resolveMatchResult(
       {
         participant1Id: match!.participant1Id,
@@ -169,8 +148,6 @@ const MatchDetailPageContent: FC = () => {
         sets: undefined,
         participant1Score: p1Score,
         participant2Score: p2Score,
-        penaltyScore1,
-        penaltyScore2,
       },
       { scoringRule }
     );
@@ -181,8 +158,6 @@ const MatchDetailPageContent: FC = () => {
       participant1Score: p1Score,
       participant2Score: p2Score,
       sets: undefined,
-      penaltyScore1,
-      penaltyScore2,
     };
   };
 
@@ -214,8 +189,6 @@ const MatchDetailPageContent: FC = () => {
       participant1Score: null,
       participant2Score: null,
       sets: undefined,
-      penaltyScore1: null,
-      penaltyScore2: null,
     });
     setSaving(false);
   };
@@ -229,8 +202,6 @@ const MatchDetailPageContent: FC = () => {
       participant1Score: null,
       participant2Score: null,
       sets: undefined,
-      penaltyScore1: null,
-      penaltyScore2: null,
     });
     setSaving(false);
   };
@@ -239,9 +210,9 @@ const MatchDetailPageContent: FC = () => {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center px-6">
         <p className="mb-4 text-6xl">⚠️</p>
-        <h2 className="text-base-content/50 mb-2">Match not found</h2>
+        <h2 className="text-base-content/50 mb-2">{t('match.notFound')}</h2>
         <Link href="/" className="btn btn-primary btn-sm mt-4">
-          Go to Dashboard
+          {t('match.goDashboard')}
         </Link>
       </div>
     );
@@ -250,11 +221,11 @@ const MatchDetailPageContent: FC = () => {
   const canReset = match.status === 'completed' || match.status === 'walkover';
 
   return (
-    <div className="flex min-h-dvh flex-col pb-20">
-      <main className="container mx-auto flex flex-1 flex-col gap-6 p-6">
+    <div className="flex min-h-dvh flex-col">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
         <MatchParticipants
-          participant1Name={participant1?.name ?? 'TBD'}
-          participant2Name={participant2?.name ?? 'TBD'}
+          participant1Name={participant1?.name ?? t('common.tbd')}
+          participant2Name={participant2?.name ?? t('common.tbd')}
           winnerId={match.winnerId}
           participant1Id={match.participant1Id}
           participant2Id={match.participant2Id}
@@ -279,30 +250,21 @@ const MatchDetailPageContent: FC = () => {
           />
         )}
 
-        {usePenaltyEntry && (
-          <PenaltyEditor
-            penalty1={penalty1}
-            penalty2={penalty2}
-            onPenalty1Change={setPenalty1}
-            onPenalty2Change={setPenalty2}
-          />
-        )}
-
         {match.participant1Id && match.participant2Id && (
           <>
             <WinnerSelector
               participant1Id={match.participant1Id}
               participant2Id={match.participant2Id}
-              participant1Name={participant1?.name ?? 'Player 1'}
-              participant2Name={participant2?.name ?? 'Player 2'}
+              participant1Name={participant1?.name ?? t('common.player1')}
+              participant2Name={participant2?.name ?? t('common.player2')}
               winnerId={match.winnerId}
               onSelect={handleSetWinner}
             />
             <WalkoverSelector
               participant1Id={match.participant1Id}
               participant2Id={match.participant2Id}
-              participant1Name={participant1?.name ?? 'Player 1'}
-              participant2Name={participant2?.name ?? 'Player 2'}
+              participant1Name={participant1?.name ?? t('common.player1')}
+              participant2Name={participant2?.name ?? t('common.player2')}
               onWalkover={handleWalkover}
             />
           </>
@@ -311,20 +273,18 @@ const MatchDetailPageContent: FC = () => {
         {canReset && (
           <button
             onClick={handleReset}
-            className="btn btn-outline btn-sm w-full"
+            className="btn btn-neutral btn-sm w-full"
             disabled={saving}>
-            Reset Result
+            {t('match.reset')}
           </button>
         )}
 
         <Link
-          href={`/matches?tournamentId=${match.tournamentId}`}
-          className="btn btn-ghost btn-sm w-full">
-          Back to Matches
+          href={`/matches?id=${match.tournamentId}`}
+          className="btn btn-neutral btn-sm w-full">
+          {t('match.backToMatches')}
         </Link>
       </main>
-
-      <Navbar items={NAV_ITEMS} />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { type TournamentFormat } from '@/types';
+import { useI18n, type I18nKey } from '@/lib/i18n';
 
 interface FormatBadgeProps {
   format: TournamentFormat;
@@ -10,20 +11,23 @@ const FORMAT_STYLES: Record<TournamentFormat, string> = {
   'round-robin': 'badge-accent',
   swiss: 'badge-info',
   'group-stage': 'badge-warning',
-  league: 'badge-success',
+  'double-round-robin': 'badge-success',
 };
 
-const FORMAT_LABELS: Record<TournamentFormat, string> = {
-  'single-elimination': 'Single Elimination',
-  'double-elimination': 'Double Elimination',
-  'round-robin': 'Round Robin',
-  swiss: 'Swiss',
-  'group-stage': 'Group Stage',
-  league: 'League',
+const FORMAT_LABELS: Record<TournamentFormat, I18nKey> = {
+  'single-elimination': 'format.single-elimination',
+  'double-elimination': 'format.double-elimination',
+  'round-robin': 'format.round-robin',
+  swiss: 'format.swiss',
+  'group-stage': 'format.group-stage',
+  'double-round-robin': 'format.double-round-robin',
 };
 
-export const FormatBadge = ({ format }: FormatBadgeProps) => (
-  <span className={`badge ${FORMAT_STYLES[format]}`}>
-    {FORMAT_LABELS[format]}
-  </span>
-);
+export const FormatBadge = ({ format }: FormatBadgeProps) => {
+  const { t } = useI18n();
+  return (
+    <span className={`badge ${FORMAT_STYLES[format]}`}>
+      {t(FORMAT_LABELS[format])}
+    </span>
+  );
+};

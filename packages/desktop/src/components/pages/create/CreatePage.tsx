@@ -4,11 +4,11 @@ import type { FC } from 'react';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useData } from '@/providers/DataProvider';
-import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
 import { FormatSelector } from './FormatSelector';
 import { TiebreakerList } from './TiebreakerList';
 import { getTemplates, saveTemplate, deleteTemplate } from '@/lib/templates';
-import { DEFAULT_TIEBREAKERS, scoringRuleLabel } from '@/lib/match-rules';
+import { DEFAULT_TIEBREAKERS } from '@/lib/match-rules';
+import { useI18n, type I18nKey } from '@/lib/i18n';
 import type {
   BestOf,
   MatchScoringRule,
@@ -19,14 +19,15 @@ import type {
 
 const maxParticipantOptions = [4, 8, 16, 32, 64];
 const bestOfOptions: BestOf[] = [1, 3, 5];
-const scoringRuleOptions: MatchScoringRule[] = [
-  'standard',
-  'sets',
-  'penalty-shootout',
-  'golden-goal',
-];
+const scoringRuleKeys: Record<MatchScoringRule, I18nKey> = {
+  standard: 'score.standard',
+  sets: 'score.sets',
+};
+
+const scoringRuleOptions: MatchScoringRule[] = ['standard', 'sets'];
 
 export const CreatePage: FC = () => {
+  const { t } = useI18n();
   const router = useRouter();
   const { createTournament } = useData();
   const [name, setName] = useState('');
@@ -101,29 +102,35 @@ export const CreatePage: FC = () => {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col pb-20">
-      <main className="container mx-auto flex-1 p-6">
+    <div className="flex min-h-dvh flex-col">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <fieldset className="border-base-content/20 rounded-xl border p-4">
-            <legend className="px-2 text-sm font-medium">Basic Info</legend>
+            <legend className="px-2 text-sm font-medium">
+              {t('create.basicInfo')}
+            </legend>
             <div className="flex flex-col gap-4">
               <div>
-                <label className="text-sm font-medium">Name</label>
+                <label className="text-sm font-medium">
+                  {t('common.name')}
+                </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Tournament name"
+                  placeholder={t('create.name')}
                   className="input input-bordered w-full"
                   required
                 />
               </div>
               <div>
-                <label className="text-sm font-medium">Description</label>
+                <label className="text-sm font-medium">
+                  {t('tournament.description')}
+                </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional description"
+                  placeholder={t('create.optionalDesc')}
                   className="textarea textarea-bordered w-full"
                   rows={3}
                 />
@@ -132,15 +139,21 @@ export const CreatePage: FC = () => {
           </fieldset>
 
           <fieldset className="border-base-content/20 rounded-xl border p-4">
-            <legend className="px-2 text-sm font-medium">Format</legend>
+            <legend className="px-2 text-sm font-medium">
+              {t('create.format')}
+            </legend>
             <FormatSelector value={format} onChange={setFormat} />
           </fieldset>
 
           <fieldset className="border-base-content/20 rounded-xl border p-4">
-            <legend className="px-2 text-sm font-medium">Participants</legend>
+            <legend className="px-2 text-sm font-medium">
+              {t('create.participants')}
+            </legend>
             <div className="flex flex-col gap-4">
               <div>
-                <label className="text-sm font-medium">Max Participants</label>
+                <label className="text-sm font-medium">
+                  {t('create.maxParticipants')}
+                </label>
                 <div className="mt-2 flex gap-2">
                   {maxParticipantOptions.map((n) => (
                     <button
@@ -156,7 +169,9 @@ export const CreatePage: FC = () => {
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium">Start Date</label>
+                <label className="text-sm font-medium">
+                  {t('create.startDate')}
+                </label>
                 <input
                   type="date"
                   value={startDate}
@@ -168,10 +183,14 @@ export const CreatePage: FC = () => {
           </fieldset>
 
           <fieldset className="border-base-content/20 rounded-xl border p-4">
-            <legend className="px-2 text-sm font-medium">Match Rules</legend>
+            <legend className="px-2 text-sm font-medium">
+              {t('create.matchRules')}
+            </legend>
             <div className="flex flex-col gap-4">
               <div>
-                <label className="text-sm font-medium">Best of</label>
+                <label className="text-sm font-medium">
+                  {t('create.bestOf')}
+                </label>
                 <div className="mt-2 flex gap-2">
                   {bestOfOptions.map((n) => (
                     <button
@@ -181,13 +200,17 @@ export const CreatePage: FC = () => {
                       className={`btn btn-sm rounded-full ${
                         bestOf === n ? 'btn-primary' : 'btn-ghost'
                       }`}>
-                      {n === 1 ? 'Single match' : `Best of ${n}`}
+                      {n === 1
+                        ? t('create.singleMatch')
+                        : `${t('create.bestOf')} ${n}`}
                     </button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium">Scoring</label>
+                <label className="text-sm font-medium">
+                  {t('tournament.scoring')}
+                </label>
                 <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
                   {scoringRuleOptions.map((rule) => (
                     <label
@@ -205,7 +228,9 @@ export const CreatePage: FC = () => {
                         onChange={() => setScoringRule(rule)}
                         className="hidden"
                       />
-                      <span className="text-sm">{scoringRuleLabel[rule]}</span>
+                      <span className="text-sm">
+                        {t(scoringRuleKeys[rule])}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -218,14 +243,12 @@ export const CreatePage: FC = () => {
                     onChange={(e) => setThirdPlacePlayoff(e.target.checked)}
                     className="checkbox checkbox-sm"
                   />
-                  <span className="text-sm">
-                    Third-place play-off (bronze match)
-                  </span>
+                  <span className="text-sm">{t('create.thirdPlaceDesc')}</span>
                 </label>
               )}
               <div>
                 <label className="text-sm font-medium">
-                  Tiebreakers (priority order)
+                  {t('create.tiebreakersPriority')}
                 </label>
                 <div className="mt-2">
                   <TiebreakerList
@@ -238,14 +261,16 @@ export const CreatePage: FC = () => {
           </fieldset>
 
           <fieldset className="border-base-content/20 rounded-xl border p-4">
-            <legend className="px-2 text-sm font-medium">Templates</legend>
+            <legend className="px-2 text-sm font-medium">
+              {t('create.templates')}
+            </legend>
             <div className="flex flex-col gap-3">
               <button
                 type="button"
                 onClick={handleSaveTemplate}
-                className="btn btn-ghost btn-sm w-fit"
+                className="btn btn-neutral btn-sm w-fit"
                 disabled={!name.trim()}>
-                Save current as Template
+                {t('create.saveTemplate')}
               </button>
 
               {templates.length > 0 && (
@@ -266,14 +291,14 @@ export const CreatePage: FC = () => {
                         <button
                           type="button"
                           onClick={() => handleUseTemplate(template)}
-                          className="btn btn-ghost btn-xs">
-                          Use
+                          className="btn btn-neutral btn-xs">
+                          {t('create.use')}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteTemplate(template.id)}
-                          className="btn btn-ghost btn-xs text-error">
-                          Delete
+                          className="btn btn-error btn-soft btn-xs">
+                          {t('common.delete')}
                         </button>
                       </div>
                     </div>
@@ -287,9 +312,9 @@ export const CreatePage: FC = () => {
             <button
               type="button"
               onClick={() => router.back()}
-              className="btn btn-ghost flex-1"
+              className="btn btn-neutral flex-1"
               disabled={submitting}>
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -298,14 +323,12 @@ export const CreatePage: FC = () => {
               {submitting ? (
                 <span className="loading loading-spinner loading-sm" />
               ) : (
-                'Create'
+                t('create.submit')
               )}
             </button>
           </div>
         </form>
       </main>
-
-      <Navbar items={NAV_ITEMS} />
     </div>
   );
 };

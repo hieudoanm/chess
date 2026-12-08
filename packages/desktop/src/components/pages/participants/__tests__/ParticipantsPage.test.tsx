@@ -157,7 +157,7 @@ describe('ParticipantsPage', () => {
     ];
     render(<ParticipantsPage />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Auto-seed by Rating' })
+      screen.getByRole('button', { name: 'Auto-seed by rating' })
     );
     await waitFor(() =>
       expect(mockData.updateParticipant).toHaveBeenCalledWith({
@@ -186,7 +186,7 @@ describe('ParticipantsPage', () => {
 
   it('randomizes seeds', async () => {
     render(<ParticipantsPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Randomize Seeds' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Randomize seeds' }));
     await waitFor(() =>
       expect(mockData.updateParticipant).toHaveBeenCalledTimes(2)
     );
@@ -247,7 +247,7 @@ describe('ParticipantsPage', () => {
       id: g.name === 'Group A' ? 'gA' : 'gB',
     }));
     render(<ParticipantsPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Auto-assign Groups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-assign groups' }));
     await waitFor(() => expect(mockData.createGroup).toHaveBeenCalledTimes(2));
     expect(mockData.createGroup).toHaveBeenCalledWith({
       tournamentId: 't1',
@@ -291,7 +291,7 @@ describe('ParticipantsPage', () => {
       { id: 'gB', tournamentId: 't1', name: 'Group B', participantIds: [] },
     ];
     render(<ParticipantsPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Auto-assign Groups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-assign groups' }));
     await waitFor(() => expect(mockData.createGroup).not.toHaveBeenCalled());
     expect(mockData.updateParticipant).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'p1', groupId: 'gA' })
@@ -352,10 +352,10 @@ describe('ParticipantsPage', () => {
       id: `g-${g.name}`,
     }));
     render(<ParticipantsPage />);
-    fireEvent.change(screen.getByLabelText('Number of groups'), {
+    fireEvent.change(screen.getByLabelText('Groups'), {
       target: { value: '3' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Auto-assign Groups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Auto-assign groups' }));
     await waitFor(() => expect(mockData.createGroup).toHaveBeenCalledTimes(3));
   });
 

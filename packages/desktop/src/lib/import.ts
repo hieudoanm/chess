@@ -71,6 +71,8 @@ type ParsedTournament = {
   description?: string;
   format?: string;
   maxParticipants?: number;
+  year?: number;
+  venue?: string;
 };
 
 export const importTournamentFromCSV = (csv: string): ParsedTournament[] => {
@@ -87,6 +89,8 @@ export const importTournamentFromCSV = (csv: string): ParsedTournament[] => {
     'max',
     'max_participants'
   );
+  const yearIdx = findColumnIndex(header, 'year');
+  const venueIdx = findColumnIndex(header, 'venue', 'location', 'city');
 
   if (nameIdx === -1) return [];
 
@@ -96,6 +100,12 @@ export const importTournamentFromCSV = (csv: string): ParsedTournament[] => {
     format: formatIdx !== -1 ? row[formatIdx]?.trim() : undefined,
     maxParticipants:
       maxIdx !== -1 ? Number(row[maxIdx]) || undefined : undefined,
+    ...(yearIdx !== -1 && Number(row[yearIdx])
+      ? { year: Number(row[yearIdx]) }
+      : {}),
+    ...(venueIdx !== -1 && row[venueIdx]?.trim()
+      ? { venue: row[venueIdx]?.trim() }
+      : {}),
   }));
 };
 
@@ -177,6 +187,8 @@ export interface ImportedTournament {
   maxParticipants?: number;
   startDate?: number;
   endDate?: number;
+  year?: number;
+  venue?: string;
 }
 
 export interface ImportedParticipant {
@@ -237,6 +249,13 @@ export const importTournamentDataFromCSV = (
       const maxIdx = findColumnIndex(section.header, 'maxparticipants', 'max');
       const startIdx = findColumnIndex(section.header, 'startdate', 'start');
       const endIdx = findColumnIndex(section.header, 'enddate', 'end');
+      const yearIdx = findColumnIndex(section.header, 'year');
+      const venueIdx = findColumnIndex(
+        section.header,
+        'venue',
+        'location',
+        'city'
+      );
 
       for (const row of section.rows) {
         if (nameIdx === -1) continue;
@@ -248,6 +267,11 @@ export const importTournamentDataFromCSV = (
           maxParticipants: toNumber(maxIdx !== -1 ? row[maxIdx] : undefined),
           startDate: toNumber(startIdx !== -1 ? row[startIdx] : undefined),
           endDate: toNumber(endIdx !== -1 ? row[endIdx] : undefined),
+          year: toNumber(yearIdx !== -1 ? row[yearIdx] : undefined),
+          venue:
+            venueIdx !== -1 && row[venueIdx]?.trim()
+              ? row[venueIdx]?.trim()
+              : undefined,
         });
       }
     }

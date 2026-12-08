@@ -180,22 +180,25 @@ describe('TournamentDetailPage', () => {
     ];
     render(<TournamentDetailPage />);
 
+    // pairings is the default tab once matches exist
+    expect(screen.queryByText('A tournament')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Info' }));
     expect(screen.getByText('A tournament')).toBeInTheDocument();
-    expect(screen.getByText('Overview')).toBeInTheDocument();
     expect(screen.getByText('Start Date')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bracket' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }));
     expect(screen.getByText('Final')).toBeInTheDocument();
     expect(screen.getAllByText('Alpha').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Standings' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Standings' }));
     expect(await screen.findByText('🥇')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Matches' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Matches' }));
     expect(screen.getByText('Round 1')).toBeInTheDocument();
     expect(screen.getAllByText('Alpha').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Participants' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Players' }));
     expect(screen.getByPlaceholderText('Participant name')).toBeInTheDocument();
     expect(screen.getAllByText('Alpha').length).toBeGreaterThan(0);
   });
@@ -272,7 +275,7 @@ describe('TournamentDetailPage', () => {
       }),
     ];
     render(<TournamentDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Standings' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Standings' }));
     expect(await screen.findByText('🥇')).toBeInTheDocument();
     expect(screen.getByText('🥈')).toBeInTheDocument();
     expect(screen.getByText('🥉')).toBeInTheDocument();
@@ -292,7 +295,7 @@ describe('TournamentDetailPage', () => {
       match({ id: 'm2', round: 2, participant2Id: 'ghost' }),
     ];
     render(<TournamentDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Bracket' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }));
     expect(screen.getByText('Round 1')).toBeInTheDocument();
     expect(screen.getByText('Round 2')).toBeInTheDocument();
     expect(screen.getByText('TBD')).toBeInTheDocument();
@@ -332,7 +335,7 @@ describe('TournamentDetailPage', () => {
       match({ id: 'm4', round: 2, bracket: 'winners', participant2Id: null }),
     ];
     render(<TournamentDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Bracket' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }));
     expect(screen.getByText('Winners Bracket')).toBeInTheDocument();
     expect(screen.getByText('Losers Bracket')).toBeInTheDocument();
     expect(screen.getByText('Grand Final')).toBeInTheDocument();
@@ -349,7 +352,7 @@ describe('TournamentDetailPage', () => {
       }),
     ];
     render(<TournamentDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Bracket' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Bracket' }));
     expect(screen.getByText('Round 1')).toBeInTheDocument();
     expect(screen.queryByText('Final')).not.toBeInTheDocument();
   });
@@ -357,13 +360,13 @@ describe('TournamentDetailPage', () => {
   it('renders matches with fallbacks and an add link', () => {
     mockData.matches = [match({ id: 'm1', participant2Id: null })];
     render(<TournamentDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Matches' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Matches' }));
     expect(screen.getByText('Round 1')).toBeInTheDocument();
     expect(screen.getByText('TBD')).toBeInTheDocument();
     expect(screen.getByText(/^-\s*:\s*-$/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Add Match' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Add Matches' })).toHaveAttribute(
       'href',
-      '/participants?tournamentId=t1'
+      '/participants?id=t1'
     );
   });
 
@@ -373,7 +376,7 @@ describe('TournamentDetailPage', () => {
       participant('p2', 'Beta'),
     ];
     render(<TournamentDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Participants' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Players' }));
     expect(screen.getByText('1500')).toBeInTheDocument();
 
     fireEvent.change(screen.getByPlaceholderText('Participant name'), {
@@ -409,7 +412,7 @@ describe('TournamentDetailPage', () => {
   it('shows the empty participants state', () => {
     mockData.participants = [];
     render(<TournamentDetailPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Participants' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Players' }));
     expect(screen.getByText(/No participants yet/)).toBeInTheDocument();
   });
 });

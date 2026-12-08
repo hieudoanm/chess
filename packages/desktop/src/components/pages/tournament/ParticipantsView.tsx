@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { useState, useRef } from 'react';
 import { useData } from '@/providers/DataProvider';
 import { importParticipantsFromCSV, readFileAsText } from '@/lib/import';
+import { useI18n } from '@/lib/i18n';
 
 interface ParticipantsViewProps {
   tournament: ReturnType<typeof useData>['tournaments'][number];
@@ -12,6 +13,7 @@ export const ParticipantsView: FC<ParticipantsViewProps> = ({
   tournament,
   participants,
 }) => {
+  const { t } = useI18n();
   const { createParticipant, createParticipants, deleteParticipant } =
     useData();
   const csvInputRef = useRef<HTMLInputElement>(null);
@@ -76,7 +78,7 @@ export const ParticipantsView: FC<ParticipantsViewProps> = ({
           type="text"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          placeholder="Participant name"
+          placeholder={t('players.name')}
           className="input input-bordered input-sm flex-1"
           onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
         />
@@ -84,7 +86,7 @@ export const ParticipantsView: FC<ParticipantsViewProps> = ({
           onClick={handleAdd}
           className="btn btn-primary btn-sm"
           disabled={!newName.trim()}>
-          Add
+          {t('common.add')}
         </button>
       </div>
 
@@ -92,12 +94,12 @@ export const ParticipantsView: FC<ParticipantsViewProps> = ({
         <button
           onClick={() => setShowBatch(!showBatch)}
           className="btn btn-ghost btn-sm">
-          Batch Add
+          {t('players.batch')}
         </button>
         <button
           onClick={() => csvInputRef.current?.click()}
           className="btn btn-ghost btn-sm">
-          Import CSV
+          {t('players.import')}
         </button>
         <input
           ref={csvInputRef}
@@ -122,7 +124,7 @@ export const ParticipantsView: FC<ParticipantsViewProps> = ({
             onClick={handleBatchAdd}
             className="btn btn-primary btn-sm mt-2"
             disabled={!batchText.trim()}>
-            Add All
+            {t('players.addAll')}
           </button>
         </div>
       )}
@@ -143,8 +145,8 @@ export const ParticipantsView: FC<ParticipantsViewProps> = ({
             </div>
             <button
               onClick={() => handleRemove(p.id)}
-              className="btn btn-ghost btn-xs text-error">
-              Remove
+              className="btn btn-error btn-soft btn-xs">
+              {t('players.remove')}
             </button>
           </div>
         ))}
@@ -152,7 +154,7 @@ export const ParticipantsView: FC<ParticipantsViewProps> = ({
 
       {participants.length === 0 && (
         <div className="text-base-content/50 py-8 text-center text-sm">
-          No participants yet. Add some to get started.
+          {t('players.empty')}
         </div>
       )}
     </div>

@@ -16,7 +16,7 @@ export const toSwissFormat = (f: Tournament['format']): SwissFormat =>
     'round-robin': 'round_robin',
     swiss: 'swiss',
     'group-stage': 'group_stage',
-    league: 'league',
+    'double-round-robin': 'double_round_robin',
   })[f] as SwissFormat;
 
 /// Highest round whose matches are all completed/walkover — the Swiss
@@ -217,6 +217,19 @@ export const syncSchedule = async (
   return { created, updated };
 };
 
+/// After a match result is saved: resolve pending bracket slots, then
+/// regenerate the schedule (Swiss emits the next round once the current one
+/// completes). `matches` must already include the updated match.
+export const resyncAfterResult = async (
+  tournament: Tournament,
+  participants: Participant[],
+  matches: Match[],
+  groups: Group[]
+): Promise<void> => {
+  await resolvePendingMatches(tournament, participants, matches, groups);
+  await syncSchedule(tournament, participants, matches, groups);
+};
+
 /// swiss-core standings (points + Buchholz/S-B/avg tiebreaks) mapped onto
 /// the app's Standing shape. position = swiss-core rank.
 export const tournamentStandings = async (
@@ -240,6 +253,10 @@ export const tournamentStandings = async (
     lost: s.lost,
     points: s.points,
     position: s.rank,
+    buchholz: s.buchholz,
+    sonnebornBerger: s.sonneborn_berger,
+    averageScore: s.average,
+    progress: s.progress,
   }));
 };
 

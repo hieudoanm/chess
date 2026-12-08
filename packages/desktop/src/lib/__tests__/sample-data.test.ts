@@ -8,14 +8,33 @@ import {
 describe('sample-data', () => {
   it('exposes one tournament per format', () => {
     const formats = sampleTournaments.map((t) => t.format);
-    expect(formats).toEqual([
+    expect(formats.slice(0, 6)).toEqual([
       'single-elimination',
       'double-elimination',
       'round-robin',
       'swiss',
       'group-stage',
-      'league',
+      'double-round-robin',
     ]);
+    expect(new Set(formats)).toEqual(
+      new Set([
+        'single-elimination',
+        'double-elimination',
+        'round-robin',
+        'swiss',
+        'group-stage',
+        'double-round-robin',
+      ])
+    );
+  });
+
+  it('records year and venue for historical events', () => {
+    const withYear = sampleTournaments.filter((t) => t.year !== undefined);
+    expect(withYear.length).toBeGreaterThan(0);
+    for (const tournament of withYear) {
+      expect(tournament.year).toBeGreaterThan(1900);
+      expect(tournament.venue).toBeTruthy();
+    }
   });
 
   it('builds well-formed tournaments', () => {

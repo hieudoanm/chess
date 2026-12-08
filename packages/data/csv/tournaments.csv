@@ -1,0 +1,21 @@
+id,name,description,is_sample
+fide-world-cup,FIDE World Cup,FIDE's biennial knockout World Cup; a qualifier for the Candidates Tournament.,1
+speed-chess-championship,Speed Chess Championship,Online speed-chess knockout championship.,1
+candidates-tournament,Candidates Tournament,Determines the challenger for the World Chess Championship.,1
+fide-grand-swiss,FIDE Grand Swiss,Swiss-system qualifier for the Candidates Tournament.,1
+club-championship,Club Championship,Club group stage followed by a knockout.,1
+fide-grand-prix,FIDE Grand Prix,Knockout series forming part of the World Championship cycle.,1
+world-chess-championship,World Chess Championship,Match play to decide the World Chess Champion.,1
+chess-olympiad,Chess Olympiad,Biennial team event contested by national federations.,1
+tata-steel-chess-tournament,Tata Steel Chess Tournament,Annual elite invitation tournament in Wijk aan Zee.,1
+norway-chess,Norway Chess,"Annual super-tournament in Stavanger, Norway.",1
+sinquefield-cup,Sinquefield Cup,Classical super-tournament and Grand Chess Tour event in St. Louis.,1
+world-rapid-chess-championship,World Rapid Chess Championship,FIDE world title decided at rapid time controls.,1
+world-blitz-chess-championship,World Blitz Chess Championship,FIDE world title decided at blitz time controls.,1
+us-chess-championship,U.S. Chess Championship,National championship of the United States.,1
+european-chess-championship,European Chess Championship,Open European championship organised by the ECU.,1
+bilbao-chess-masters,Bilbao Chess Masters,"Elite round-robin in Bilbao, Spain.",1
+shamkir-chess,Shamkir Chess,"Vugar Gashimov Memorial in Shamkir, Azerbaijan.",1
+dortmund-sparkassen-chess-meeting,Dortmund Sparkassen Chess Meeting,"Traditional elite tournament in Dortmund, Germany.",1
+champions-chess-tour,Champions Chess Tour,Online rapid tour culminating in a knockout final.,1
+global-chess-league,Global Chess League,Franchise team league played in a double round-robin.,1

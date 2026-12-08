@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { useI18n } from '@/lib/i18n';
 
 export interface SetRow {
   p1Score: string;
@@ -20,6 +21,7 @@ export const SetEditor: FC<SetEditorProps> = ({
   onSave,
   saving,
 }) => {
+  const { t } = useI18n();
   const update = (
     index: number,
     field: 'p1Score' | 'p2Score',
@@ -41,12 +43,14 @@ export const SetEditor: FC<SetEditorProps> = ({
 
   return (
     <div className="border-base-content/10 bg-base-200 rounded-2xl border p-4">
-      <h3 className="mb-3 text-sm font-medium">Sets (best of {maxSets})</h3>
+      <h3 className="mb-3 text-sm font-medium">
+        {t('match.setsBestOf', { n: String(maxSets) })}
+      </h3>
       <div className="flex flex-col gap-2">
         {sets.map((set, i) => (
           <div key={i} className="flex items-center gap-2">
             <span className="text-base-content/50 w-10 text-xs">
-              Set {i + 1}
+              {t('match.set')} {i + 1}
             </span>
             <input
               type="number"
@@ -55,7 +59,7 @@ export const SetEditor: FC<SetEditorProps> = ({
               placeholder="0"
               className="input input-bordered input-sm w-16 text-center"
               min={0}
-              aria-label={`Set ${i + 1} player 1 score`}
+              aria-label={`Game ${i + 1} player 1 score`}
             />
             <span className="text-base-content/50 font-mono text-xs">:</span>
             <input
@@ -65,7 +69,7 @@ export const SetEditor: FC<SetEditorProps> = ({
               placeholder="0"
               className="input input-bordered input-sm w-16 text-center"
               min={0}
-              aria-label={`Set ${i + 1} player 2 score`}
+              aria-label={`Game ${i + 1} player 2 score`}
             />
             <button
               type="button"
@@ -79,8 +83,8 @@ export const SetEditor: FC<SetEditorProps> = ({
           <button
             type="button"
             onClick={add}
-            className="btn btn-ghost btn-xs w-fit">
-            Add Set
+            className="btn btn-neutral btn-xs w-fit">
+            {t('match.addSet')}
           </button>
         )}
       </div>
@@ -91,7 +95,7 @@ export const SetEditor: FC<SetEditorProps> = ({
         {saving ? (
           <span className="loading loading-spinner loading-sm" />
         ) : (
-          'Save'
+          t('common.save')
         )}
       </button>
     </div>

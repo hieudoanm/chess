@@ -2,6 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Header } from '../Header';
 
+let mockPathname = '/';
+
+jest.mock('next/navigation', () => ({
+  usePathname: () => mockPathname,
+}));
+
 beforeEach(() => {
   jest.clearAllMocks();
   localStorage.clear();
@@ -17,7 +23,18 @@ describe('Header', () => {
   it('renders nav links', () => {
     render(<Header />);
     expect(screen.getAllByText('About').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Version').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Dashboard').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Create').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('highlights the active nav link', () => {
+    mockPathname = '/create';
+    render(<Header />);
+    const create = document.querySelector('a[href="/create"]');
+    expect(create?.className).toContain('text-primary');
+    const home = document.querySelector('a[href="/"]');
+    expect(home?.className).not.toContain('text-primary');
+    mockPathname = '/';
   });
 
   it('renders theme toggle button', () => {

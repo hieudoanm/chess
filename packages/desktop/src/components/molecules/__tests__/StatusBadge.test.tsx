@@ -4,7 +4,7 @@ import { StatusBadge } from '@/components/molecules/StatusBadge';
 describe('StatusBadge', () => {
   it.each([
     ['draft', 'Draft'],
-    ['in-progress', 'In Progress'],
+    ['in-progress', 'In progress'],
     ['completed', 'Completed'],
     ['cancelled', 'Cancelled'],
     ['scheduled', 'Scheduled'],

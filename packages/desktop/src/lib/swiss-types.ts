@@ -4,7 +4,7 @@ export type SwissFormat =
   | 'single_elimination'
   | 'double_elimination'
   | 'group_stage'
-  | 'league';
+  | 'double_round_robin';
 
 export interface SwissPlayer {
   id: number;

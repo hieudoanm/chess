@@ -75,7 +75,7 @@ pub struct ScheduleOpts {
     pub groups: usize,
     #[serde(default)]
     pub third_place: bool,
-    /// League legs (default 2).
+    /// Double-round-robin legs (default 2).
     #[serde(default = "default_legs")]
     pub legs: u32,
     /// Highest round whose results are all in — Swiss emits up to
@@ -165,7 +165,7 @@ fn circle_pairs(members: &[usize], round_idx: u32, swap: bool) -> Vec<(usize, Op
     out
 }
 
-/// Round-robin (legs=1) or league (legs>=2, return legs swap colors).
+/// Round-robin (legs=1) or double round-robin (legs>=2, return legs swap colors).
 /// `round_start` continues global numbering; `members` are player indices.
 fn round_robin_rounds(
     members: &[usize],
@@ -715,7 +715,7 @@ pub fn schedule(format: Format, players: &[TournamentPlayer], opts: &ScheduleOpt
     let rounds = match format {
         Format::Swiss => swiss_schedule(players, opts),
         Format::RoundRobin => round_robin_rounds(&order, 1, 1, None),
-        Format::League => round_robin_rounds(&order, opts.legs.max(1), 1, None),
+        Format::DoubleRoundRobin => round_robin_rounds(&order, opts.legs.max(1), 1, None),
         Format::SingleElimination => single_elimination(&order, 1, opts.third_place),
         Format::DoubleElimination => double_elimination(&order, 1),
         Format::GroupStage => {

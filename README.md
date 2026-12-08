@@ -19,6 +19,7 @@ open.swiss.manager/
     swiss-core/       # pairing engine, tiebreaks, SQLite store
     swiss-cli/        # `swiss-manager` binary
   packages/
+    data/             # CSV seed data (source of truth) + uv/SQLite port
     desktop/          # Tauri 2 + Next.js 16 app (SQLite via tauri-plugin-sql)
     landing/          # Next.js static-export site → GitHub Pages
 ```

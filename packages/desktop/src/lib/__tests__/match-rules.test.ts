@@ -92,37 +92,12 @@ describe('resolveMatchResult', () => {
     ).toEqual({ winnerId: 'b', decidedBy: 'score' });
   });
 
-  it('returns no winner for a draw without penalties', () => {
+  it('returns no winner for a draw', () => {
     expect(
       resolveMatchResult(
         baseMatch({ participant1Score: 2, participant2Score: 2 })
       )
     ).toEqual({ winnerId: null, decidedBy: null });
-  });
-
-  it('decides a draw via penalty shootout', () => {
-    const match = baseMatch({
-      participant1Score: 1,
-      participant2Score: 1,
-      penaltyScore1: 4,
-      penaltyScore2: 5,
-    });
-    expect(
-      resolveMatchResult(match, { scoringRule: 'penalty-shootout' })
-    ).toEqual({ winnerId: 'b', decidedBy: 'penalties' });
-  });
-
-  it('does not decide penalties for non-penalty scoring rules', () => {
-    const match = baseMatch({
-      participant1Score: 1,
-      participant2Score: 1,
-      penaltyScore1: 4,
-      penaltyScore2: 5,
-    });
-    expect(resolveMatchResult(match, { scoringRule: 'standard' })).toEqual({
-      winnerId: null,
-      decidedBy: null,
-    });
   });
 
   it('returns no winner when scores are missing', () => {
@@ -177,23 +152,6 @@ describe('getMatchPoints', () => {
     expect(getMatchPoints(draw, 'b')).toBe(1);
   });
 
-  it('awards full points to the penalty shootout winner', () => {
-    const match = baseMatch({
-      status: 'completed',
-      participant1Score: 1,
-      participant2Score: 1,
-      penaltyScore1: 3,
-      penaltyScore2: 4,
-      winnerId: 'b',
-    });
-    expect(
-      getMatchPoints(match, 'b', { scoringRule: 'penalty-shootout' })
-    ).toBe(3);
-    expect(
-      getMatchPoints(match, 'a', { scoringRule: 'penalty-shootout' })
-    ).toBe(0);
-  });
-
   it('awards points for a walkover winner and none to the forfeiting player', () => {
     const match = baseMatch({
       status: 'walkover',
@@ -226,19 +184,6 @@ describe('formatMatchScore', () => {
     expect(formatMatchScore(match)).toEqual({
       main: '2 : 1',
       detail: '11-7, 7-11, 11-5',
-    });
-  });
-
-  it('shows penalty detail', () => {
-    const match = baseMatch({
-      participant1Score: 1,
-      participant2Score: 1,
-      penaltyScore1: 4,
-      penaltyScore2: 5,
-    });
-    expect(formatMatchScore(match)).toEqual({
-      main: '1 : 1',
-      detail: 'P 4-5',
     });
   });
 });

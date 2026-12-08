@@ -2,6 +2,7 @@
 
 import type { FC, ReactNode } from 'react';
 import type { Group, Participant } from '@/types';
+import { useI18n } from '@/lib/i18n';
 
 interface GroupAssignmentProps {
   participants: Participant[];
@@ -14,6 +15,7 @@ export const GroupAssignment: FC<GroupAssignmentProps> = ({
   groups,
   onAssign,
 }) => {
+  const { t } = useI18n();
   const unassigned = participants.filter((p) => !p.groupId);
 
   const renderParticipant = (p: Participant): ReactNode => (
@@ -28,7 +30,7 @@ export const GroupAssignment: FC<GroupAssignmentProps> = ({
         }
         className="select select-bordered select-xs ml-auto"
         aria-label={`Group for ${p.name}`}>
-        <option value="">None</option>
+        <option value="">{t('players.none')}</option>
         {groups.map((g) => (
           <option key={g.id} value={g.id}>
             {g.name}

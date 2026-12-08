@@ -1,4 +1,5 @@
 import { type TournamentStatus, type MatchStatus } from '@/types';
+import { useI18n, type I18nKey } from '@/lib/i18n';
 
 type Status = TournamentStatus | MatchStatus;
 
@@ -17,19 +18,22 @@ const STATUS_STYLES: Record<Status, string> = {
   walkover: 'badge-error',
 };
 
-const STATUS_LABELS: Record<Status, string> = {
-  draft: 'Draft',
-  upcoming: 'Upcoming',
-  'in-progress': 'In Progress',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-  scheduled: 'Scheduled',
-  postponed: 'Postponed',
-  walkover: 'Walkover',
+const STATUS_LABELS: Record<Status, I18nKey> = {
+  draft: 'status.draft',
+  upcoming: 'status.upcoming',
+  'in-progress': 'status.in-progress',
+  completed: 'status.completed',
+  cancelled: 'status.cancelled',
+  scheduled: 'status.scheduled',
+  postponed: 'status.postponed',
+  walkover: 'status.walkover',
 };
 
-export const StatusBadge = ({ status }: StatusBadgeProps) => (
-  <span className={`badge ${STATUS_STYLES[status]}`}>
-    {STATUS_LABELS[status]}
-  </span>
-);
+export const StatusBadge = ({ status }: StatusBadgeProps) => {
+  const { t } = useI18n();
+  return (
+    <span className={`badge ${STATUS_STYLES[status]}`}>
+      {t(STATUS_LABELS[status])}
+    </span>
+  );
+};

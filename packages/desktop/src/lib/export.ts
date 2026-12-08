@@ -31,6 +31,8 @@ export const exportToCSV = (data: {
     'createdAt',
     'startDate',
     'endDate',
+    'year',
+    'venue',
   ]);
   const tournamentRows = data.tournaments.map((t) =>
     toCSVRow([
@@ -43,6 +45,8 @@ export const exportToCSV = (data: {
       t.createdAt,
       t.startDate,
       t.endDate,
+      t.year,
+      t.venue,
     ])
   );
 
@@ -139,6 +143,8 @@ export const exportTournamentToCSV = (
     tournament.createdAt,
     tournament.startDate,
     tournament.endDate,
+    tournament.year,
+    tournament.venue,
   ]);
 
   const participantHeader = toCSVRow([
@@ -216,6 +222,8 @@ export const exportTournamentToCSV = (
     'createdAt',
     'startDate',
     'endDate',
+    'year',
+    'venue',
   ]);
 
   return [

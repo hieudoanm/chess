@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { FC, useEffect, useState } from 'react';
 import { FiMenu, FiMoon, FiSun } from 'react-icons/fi';
+import { useI18n, type I18nKey } from '@/lib/i18n';
 
-const NAV_LINKS = [
-  { href: '/about', label: 'About' },
-  { href: '/version', label: 'Version' },
-] as const;
+const NAV_LINKS: { href: string; i18nKey: I18nKey }[] = [
+  { href: '/', i18nKey: 'nav.dashboard' },
+  { href: '/create', i18nKey: 'nav.create' },
+  { href: '/about', i18nKey: 'nav.about' },
+];
 
 const APP_NAME: string = 'OpenSwissManager';
 const THEME_KEY: string = 'chess-theme';
@@ -20,6 +23,8 @@ const getInitialTheme = (): string => {
 };
 
 export const Header: FC = () => {
+  const { t } = useI18n();
+  const pathname = usePathname();
   const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
@@ -30,23 +35,30 @@ export const Header: FC = () => {
   const toggleTheme = () =>
     setTheme((current) => (current === THEME_LIGHT ? THEME_DARK : THEME_LIGHT));
 
-  return (
-    <header className="border-base-300 bg-base-100 sticky top-0 z-10 w-full border-b px-4 py-3 sm:px-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <Link href="/" className="text-base-content text-sm font-bold">
-            {APP_NAME}
-          </Link>
-        </div>
+  const isActive = (href: string) => {
+    const path = pathname ?? '/';
+    return href === '/' ? path === '/' : path.startsWith(href);
+  };
 
-        <nav className="flex w-auto items-center gap-1">
+  const linkClass = (href: string) =>
+    `px-3 py-1.5 text-sm transition-colors ${
+      isActive(href)
+        ? 'text-primary font-semibold'
+        : 'text-base-content/60 hover:text-base-content'
+    }`;
+
+  return (
+    <header className="border-base-300 bg-base-100/90 sticky top-0 z-20 w-full border-b backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" className="text-base-content text-base font-bold">
+          {APP_NAME}
+        </Link>
+
+        <nav className="flex items-center gap-1">
           <div className="hidden items-center gap-1 md:flex">
-            {NAV_LINKS.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className="text-base-content/60 hover:text-primary px-3 py-1 text-xs transition-colors">
-                {label}
+            {NAV_LINKS.map(({ href, i18nKey }) => (
+              <Link key={href} href={href} className={linkClass(href)}>
+                {t(i18nKey)}
               </Link>
             ))}
           </div>
@@ -62,11 +74,11 @@ export const Header: FC = () => {
             <ul
               tabIndex={0}
               role="menu"
-              className="dropdown-content bg-base-100 border-base-300 menu rounded-box border px-2 py-2 shadow">
-              {NAV_LINKS.map(({ href, label }) => (
+              className="dropdown-content bg-base-100 border-base-300 menu rounded-box mt-2 border px-2 py-2 shadow">
+              {NAV_LINKS.map(({ href, i18nKey }) => (
                 <li key={href}>
-                  <Link href={href} className="text-xs">
-                    {label}
+                  <Link href={href} className={linkClass(href)}>
+                    {t(i18nKey)}
                   </Link>
                 </li>
               ))}
