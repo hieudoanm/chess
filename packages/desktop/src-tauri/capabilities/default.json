@@ -1,7 +1,13 @@
 {
   "$schema": "https://raw.githubusercontent.com/nicegram/nicegram-tauri/main/capabilities-schema.json",
   "identifier": "default",
-  "description": "Default capabilities for Chess",
+  "description": "Default capabilities for OpenSwissManager",
   "windows": ["main"],
-  "permissions": ["core:default", "shell:allow-open"]
+  "permissions": [
+    "core:default",
+    "shell:allow-open",
+    "sql:allow-load",
+    "sql:allow-execute",
+    "sql:allow-select"
+  ]
 }

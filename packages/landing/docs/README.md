@@ -1,22 +1,21 @@
-# chess documentation
+# OpenSwissManager documentation
 
-**chess** is a multi-crate Rust chess engine with a command-line interface —
-board representation, legal move generation, negamax search with alpha-beta
-pruning, and a UCI-compatible CLI.
+**OpenSwissManager** is a Swiss-system chess tournament manager — Dutch-style
+pairing, Buchholz/Sonneborn-Berger tiebreaks, and SQLite storage — shipped as a
+Rust CLI (`swiss-manager`) and a Tauri desktop app.
 
 ## Sections
 
-- **Getting started** — install the `chess` binary and run your first commands.
-- **Concepts** — how the board, move generation, and search engine fit together.
-- **Guides** — the UCI protocol and the MCP server for editor integration.
+- **Getting started** — install the `swiss-manager` binary and run your first
+  tournament.
+- **Guides** — per-platform install instructions for the CLI and desktop app.
 
 ## Crates
 
-| Crate          | Purpose                                           |
-| -------------- | ------------------------------------------------- |
-| `chess-core`   | Board, pieces, move generation, rules, FEN        |
-| `chess-engine` | Negamax search with alpha-beta pruning            |
-| `chess-cli`    | `chess` binary: subcommands, UCI mode, MCP server |
+| Crate        | Purpose                          |
+| ------------ | -------------------------------- |
+| `swiss-core` | Pairing, tiebreaks, SQLite store |
+| `swiss-cli`  | `swiss-manager` binary           |
 
 ## Installation guides
 

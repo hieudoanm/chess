@@ -193,3 +193,7 @@ Object.defineProperty(URL, 'revokeObjectURL', {
   value: jest.fn(),
   configurable: true,
 });
+
+// jsdom lacks TextEncoder/TextDecoder (needed by @swiss-manager/wasm glue)
+import { TextDecoder, TextEncoder } from 'util';
+Object.assign(globalThis, { TextDecoder, TextEncoder });

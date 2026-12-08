@@ -1,8 +1,9 @@
 # AGENTS.md — packages/desktop
 
 Tournament management app — create, manage, and track competitions across
-multiple formats. Tauri 2 shell + Next.js 16 static export + sql.js (IndexedDB);
-`src-tauri/` is the Rust shell.
+multiple formats. Tauri 2 shell + Next.js 16 static export; persistence is
+SQLite via `tauri-plugin-sql` (`src/lib/db.ts`, IndexedDB fallback in browser
+dev); `src-tauri/` is the Rust shell.
 
 ## Structure
 
@@ -42,8 +43,8 @@ pnpm tauri:build  # build desktop bundles
 5. **Dark theme default** — `data-theme="night"` on `<html>`
 6. **Prettier** — Run `pnpm run format` before commit
 7. **Atomic design** — atoms → molecules → organisms → templates
-8. **Console logging** — `console.log('[Chess]', ...)` in development, stripped
-   in production via `compiler.removeConsole`
+8. **Console logging** — `console.log('[OpenSwissManager]', ...)` in
+   development, stripped in production via `compiler.removeConsole`
 9. **Mock delay** — Simulate network latency with `NEXT_PUBLIC_MOCK_DELAY`
    (default 800ms)
 

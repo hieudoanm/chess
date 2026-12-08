@@ -6,7 +6,7 @@ import type {
   StandingSnapshot,
 } from '@/types';
 
-const DB_NAME = 'chess-db';
+const DB_NAME = 'open-swiss-manager';
 const DB_VERSION = 1;
 
 const STORES = {
@@ -16,6 +16,99 @@ const STORES = {
   groups: 'groups',
   snapshots: 'snapshots',
 } as const;
+
+type StoreName = (typeof STORES)[keyof typeof STORES];
+
+interface Backend {
+  all<T>(store: StoreName): Promise<T[]>;
+  byId<T>(store: StoreName, id: string): Promise<T | undefined>;
+  byIndex<T>(store: StoreName, index: string, value: string): Promise<T[]>;
+  create<T extends { id: string }>(store: StoreName, data: T): Promise<T>;
+  createBatch<T extends { id: string }>(
+    store: StoreName,
+    items: T[]
+  ): Promise<T[]>;
+  update<T extends { id: string }>(store: StoreName, data: T): Promise<T>;
+  remove(store: StoreName, id: string): Promise<void>;
+  clear(store: StoreName): Promise<void>;
+}
+
+const tournamentIdOf = (data: unknown): string =>
+  ((data as { tournamentId?: string }).tournamentId ?? '') as string;
+
+// --- SQLite backend (Tauri runtime via tauri-plugin-sql) --------------------
+
+const sqlBackend = async (): Promise<Backend> => {
+  const { default: Database } = await import('@tauri-apps/plugin-sql');
+  const db = await Database.load('sqlite:open-swiss-manager.db');
+  await db.execute(
+    'CREATE TABLE IF NOT EXISTS docs (' +
+      "store TEXT NOT NULL, id TEXT NOT NULL, tournament_id TEXT NOT NULL DEFAULT '', " +
+      'data TEXT NOT NULL, PRIMARY KEY (store, id))'
+  );
+  await db.execute(
+    'CREATE INDEX IF NOT EXISTS idx_docs_tournament ON docs (store, tournament_id)'
+  );
+
+  const rows = async <T>(sql: string, args: unknown[] = []): Promise<T[]> => {
+    const result = await db.select<{ data: string }[]>(sql, args);
+    return result.map((r) => JSON.parse(r.data) as T);
+  };
+
+  return {
+    all: <T>(store: StoreName) =>
+      rows<T>('SELECT data FROM docs WHERE store = $1', [store]),
+    byId: async <T>(store: StoreName, id: string) =>
+      (
+        await rows<T>('SELECT data FROM docs WHERE store = $1 AND id = $2', [
+          store,
+          id,
+        ])
+      )[0],
+    byIndex: <T>(store: StoreName, _index: string, value: string) =>
+      rows<T>('SELECT data FROM docs WHERE store = $1 AND tournament_id = $2', [
+        store,
+        value,
+      ]),
+    create: async <T extends { id: string }>(store: StoreName, data: T) => {
+      await db.execute(
+        'INSERT INTO docs (store, id, tournament_id, data) VALUES ($1, $2, $3, $4)',
+        [store, data.id, tournamentIdOf(data), JSON.stringify(data)]
+      );
+      return data;
+    },
+    createBatch: async <T extends { id: string }>(
+      store: StoreName,
+      items: T[]
+    ) => {
+      for (const item of items) {
+        await db.execute(
+          'INSERT INTO docs (store, id, tournament_id, data) VALUES ($1, $2, $3, $4)',
+          [store, item.id, tournamentIdOf(item), JSON.stringify(item)]
+        );
+      }
+      return items;
+    },
+    update: async <T extends { id: string }>(store: StoreName, data: T) => {
+      await db.execute(
+        'INSERT OR REPLACE INTO docs (store, id, tournament_id, data) VALUES ($1, $2, $3, $4)',
+        [store, data.id, tournamentIdOf(data), JSON.stringify(data)]
+      );
+      return data;
+    },
+    remove: async (store: StoreName, id: string) => {
+      await db.execute('DELETE FROM docs WHERE store = $1 AND id = $2', [
+        store,
+        id,
+      ]);
+    },
+    clear: async (store: StoreName) => {
+      await db.execute('DELETE FROM docs WHERE store = $1', [store]);
+    },
+  };
+};
+
+// --- IndexedDB backend (browser dev fallback) -------------------------------
 
 let dbInstance: IDBDatabase | null = null;
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -75,163 +168,146 @@ const openDB = (): Promise<IDBDatabase> => {
   return dbPromise;
 };
 
-const getAll = <T>(storeName: string): Promise<T[]> =>
-  openDB().then(
-    (db) =>
-      new Promise<T[]>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const store = tx.objectStore(storeName);
-        const request = store.getAll();
-        request.onsuccess = () => resolve(request.result as T[]);
-        request.onerror = () => reject(request.error);
-      })
-  );
+const idbBackend = async (): Promise<Backend> => {
+  const request_ = <T>(
+    storeName: StoreName,
+    mode: IDBTransactionMode,
+    fn: (store: IDBObjectStore) => IDBRequest<T>
+  ): Promise<T> =>
+    openDB().then(
+      (db) =>
+        new Promise<T>((resolve, reject) => {
+          const tx = db.transaction(storeName, mode);
+          const request = fn(tx.objectStore(storeName));
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        })
+    );
 
-const getById = <T>(storeName: string, id: string): Promise<T | undefined> =>
-  openDB().then(
-    (db) =>
-      new Promise<T | undefined>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const store = tx.objectStore(storeName);
-        const request = store.get(id);
-        request.onsuccess = () => resolve(request.result as T | undefined);
-        request.onerror = () => reject(request.error);
-      })
-  );
+  return {
+    all: <T>(store: StoreName) =>
+      request_<T[]>(store, 'readonly', (s) => s.getAll()) as Promise<T[]>,
+    byId: <T>(store: StoreName, id: string) =>
+      request_<T | undefined>(store, 'readonly', (s) => s.get(id)),
+    byIndex: <T>(store: StoreName, index: string, value: string) =>
+      request_<T[]>(store, 'readonly', (s) =>
+        s.index(index).getAll(value)
+      ) as Promise<T[]>,
+    create: async <T extends { id: string }>(store: StoreName, data: T) => {
+      await request_<IDBValidKey>(store, 'readwrite', (s) => s.add(data));
+      return data;
+    },
+    createBatch: async <T extends { id: string }>(
+      store: StoreName,
+      items: T[]
+    ) => {
+      await openDB().then(
+        (db) =>
+          new Promise<void>((resolve, reject) => {
+            const tx = db.transaction(store, 'readwrite');
+            const objectStore = tx.objectStore(store);
+            for (const item of items) {
+              objectStore.add(item);
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          })
+      );
+      return items;
+    },
+    update: async <T extends { id: string }>(store: StoreName, data: T) => {
+      await request_<IDBValidKey>(store, 'readwrite', (s) => s.put(data));
+      return data;
+    },
+    remove: async (store: StoreName, id: string) => {
+      await request_<undefined>(store, 'readwrite', (s) => s.delete(id));
+    },
+    clear: async (store: StoreName) => {
+      await request_<undefined>(store, 'readwrite', (s) => s.clear());
+    },
+  };
+};
 
-const getAllByIndex = <T>(
-  storeName: string,
-  indexName: string,
-  value: string
-): Promise<T[]> =>
-  openDB().then(
-    (db) =>
-      new Promise<T[]>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readonly');
-        const store = tx.objectStore(storeName);
-        const index = store.index(indexName);
-        const request = index.getAll(value);
-        request.onsuccess = () => resolve(request.result as T[]);
-        request.onerror = () => reject(request.error);
-      })
-  );
+// --- Backend selection ------------------------------------------------------
 
-const create = <T>(storeName: string, data: T): Promise<T> =>
-  openDB().then(
-    (db) =>
-      new Promise<T>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        const request = store.add(data);
-        request.onsuccess = () => resolve(data);
-        request.onerror = () => reject(request.error);
-      })
-  );
+const isTauri =
+  typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
-const createBatch = <T extends { id: string }>(
-  storeName: string,
-  items: T[]
-): Promise<T[]> =>
-  openDB().then(
-    (db) =>
-      new Promise<T[]>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        for (const item of items) {
-          store.add(item);
-        }
-        tx.oncomplete = () => resolve(items);
-        tx.onerror = () => reject(tx.error);
-      })
-  );
-
-const update = <T>(storeName: string, data: T): Promise<T> =>
-  openDB().then(
-    (db) =>
-      new Promise<T>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        const request = store.put(data);
-        request.onsuccess = () => resolve(data);
-        request.onerror = () => reject(request.error);
-      })
-  );
-
-const remove = (storeName: string, id: string): Promise<void> =>
-  openDB().then(
-    (db) =>
-      new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        const request = store.delete(id);
-        request.onsuccess = () => resolve();
-        request.onerror = () => reject(request.error);
-      })
-  );
-
-const clearStore = (storeName: string): Promise<void> =>
-  openDB().then(
-    (db) =>
-      new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(storeName, 'readwrite');
-        const store = tx.objectStore(storeName);
-        const request = store.clear();
-        request.onsuccess = () => resolve();
-        request.onerror = () => reject(request.error);
-      })
-  );
+let backendPromise: Promise<Backend> | null = null;
+const backend = (): Promise<Backend> => {
+  backendPromise ??= (isTauri ? sqlBackend() : idbBackend()).catch((e) => {
+    backendPromise = null;
+    throw e;
+  });
+  return backendPromise;
+};
 
 export const db = {
-  getAllTournaments: () => getAll<Tournament>(STORES.tournaments),
-  getTournament: (id: string) => getById<Tournament>(STORES.tournaments, id),
+  getAllTournaments: () =>
+    backend().then((b) => b.all<Tournament>(STORES.tournaments)),
+  getTournament: (id: string) =>
+    backend().then((b) => b.byId<Tournament>(STORES.tournaments, id)),
   createTournament: (data: Tournament) =>
-    create<Tournament>(STORES.tournaments, data),
+    backend().then((b) => b.create(STORES.tournaments, data)),
   updateTournament: (data: Tournament) =>
-    update<Tournament>(STORES.tournaments, data),
-  deleteTournament: (id: string) => remove(STORES.tournaments, id),
+    backend().then((b) => b.update(STORES.tournaments, data)),
+  deleteTournament: (id: string) =>
+    backend().then((b) => b.remove(STORES.tournaments, id)),
 
   getParticipants: (tournamentId: string) =>
-    getAllByIndex<Participant>(
-      STORES.participants,
-      'tournamentId',
-      tournamentId
+    backend().then((b) =>
+      b.byIndex<Participant>(STORES.participants, 'tournamentId', tournamentId)
     ),
   createParticipant: (data: Participant) =>
-    create<Participant>(STORES.participants, data),
+    backend().then((b) => b.create(STORES.participants, data)),
   createParticipants: (items: Participant[]) =>
-    createBatch<Participant>(STORES.participants, items),
+    backend().then((b) => b.createBatch(STORES.participants, items)),
   updateParticipant: (data: Participant) =>
-    update<Participant>(STORES.participants, data),
-  deleteParticipant: (id: string) => remove(STORES.participants, id),
+    backend().then((b) => b.update(STORES.participants, data)),
+  deleteParticipant: (id: string) =>
+    backend().then((b) => b.remove(STORES.participants, id)),
 
   getMatches: (tournamentId: string) =>
-    getAllByIndex<Match>(STORES.matches, 'tournamentId', tournamentId),
-  createMatch: (data: Match) => create<Match>(STORES.matches, data),
-  createMatches: (items: Match[]) => createBatch<Match>(STORES.matches, items),
-  updateMatch: (data: Match) => update<Match>(STORES.matches, data),
-  deleteMatch: (id: string) => remove(STORES.matches, id),
+    backend().then((b) =>
+      b.byIndex<Match>(STORES.matches, 'tournamentId', tournamentId)
+    ),
+  createMatch: (data: Match) =>
+    backend().then((b) => b.create(STORES.matches, data)),
+  createMatches: (items: Match[]) =>
+    backend().then((b) => b.createBatch(STORES.matches, items)),
+  updateMatch: (data: Match) =>
+    backend().then((b) => b.update(STORES.matches, data)),
+  deleteMatch: (id: string) =>
+    backend().then((b) => b.remove(STORES.matches, id)),
 
   getGroups: (tournamentId: string) =>
-    getAllByIndex<Group>(STORES.groups, 'tournamentId', tournamentId),
-  createGroup: (data: Group) => create<Group>(STORES.groups, data),
-  updateGroup: (data: Group) => update<Group>(STORES.groups, data),
-  deleteGroup: (id: string) => remove(STORES.groups, id),
+    backend().then((b) =>
+      b.byIndex<Group>(STORES.groups, 'tournamentId', tournamentId)
+    ),
+  createGroup: (data: Group) =>
+    backend().then((b) => b.create(STORES.groups, data)),
+  updateGroup: (data: Group) =>
+    backend().then((b) => b.update(STORES.groups, data)),
+  deleteGroup: (id: string) =>
+    backend().then((b) => b.remove(STORES.groups, id)),
 
   getSnapshots: (tournamentId: string) =>
-    getAllByIndex<StandingSnapshot>(
-      STORES.snapshots,
-      'tournamentId',
-      tournamentId
+    backend().then((b) =>
+      b.byIndex<StandingSnapshot>(
+        STORES.snapshots,
+        'tournamentId',
+        tournamentId
+      )
     ),
   createSnapshot: (data: StandingSnapshot) =>
-    create<StandingSnapshot>(STORES.snapshots, data),
-  deleteSnapshot: (id: string) => remove(STORES.snapshots, id),
+    backend().then((b) => b.create(STORES.snapshots, data)),
+  deleteSnapshot: (id: string) =>
+    backend().then((b) => b.remove(STORES.snapshots, id)),
 };
 
 export const clearAll = async (): Promise<void> => {
-  await Promise.all(
-    Object.values(STORES).map((storeName) => clearStore(storeName))
-  );
+  const b = await backend();
+  await Promise.all(Object.values(STORES).map((s) => b.clear(s)));
 };
 
 export const exportAll = async (): Promise<{
@@ -240,11 +316,12 @@ export const exportAll = async (): Promise<{
   matches: Match[];
   groups: Group[];
 }> => {
+  const b = await backend();
   const [tournaments, participants, matches, groups] = await Promise.all([
-    db.getAllTournaments(),
-    openDB().then((d) => getAll<Participant>(STORES.participants)),
-    openDB().then((d) => getAll<Match>(STORES.matches)),
-    openDB().then((d) => getAll<Group>(STORES.groups)),
+    b.all<Tournament>(STORES.tournaments),
+    b.all<Participant>(STORES.participants),
+    b.all<Match>(STORES.matches),
+    b.all<Group>(STORES.groups),
   ]);
   return { tournaments, participants, matches, groups };
 };
@@ -256,10 +333,11 @@ export const importAll = async (data: {
   groups: Group[];
 }): Promise<void> => {
   await clearAll();
+  const b = await backend();
   await Promise.all([
-    ...data.tournaments.map((t) => db.createTournament(t)),
-    ...data.participants.map((p) => db.createParticipant(p)),
-    ...data.matches.map((m) => db.createMatch(m)),
-    ...data.groups.map((g) => db.createGroup(g)),
+    b.createBatch(STORES.tournaments, data.tournaments),
+    b.createBatch(STORES.participants, data.participants),
+    b.createBatch(STORES.matches, data.matches),
+    b.createBatch(STORES.groups, data.groups),
   ]);
 };

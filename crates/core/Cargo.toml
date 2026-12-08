@@ -1,7 +1,0 @@
-[package]
-name = "chess-core"
-description = "Core chess types, board, move generation, and rules"
-version.workspace = true
-edition.workspace = true
-
-[dependencies]

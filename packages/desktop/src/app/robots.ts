@@ -9,7 +9,7 @@ const robots = (): MetadataRoute.Robots => ({
       allow: '/',
     },
   ],
-  sitemap: 'https://hieudoanm.github.io/chess/sitemap.xml',
+  sitemap: 'https://hieudoanm.github.io/open.swiss.manager/sitemap.xml',
 });
 
 export default robots;

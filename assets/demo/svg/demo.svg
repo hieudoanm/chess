@@ -5,34 +5,34 @@
   <circle cx="56" cy="40" r="8" fill="#ff5f57"/>
   <circle cx="84" cy="40" r="8" fill="#febc2e"/>
   <circle cx="112" cy="40" r="8" fill="#28c840"/>
-  <text x="640" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace" font-size="17" fill="#8a8a8a">chess — zsh</text>
+  <text x="640" y="47" text-anchor="middle" font-family="'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace" font-size="17" fill="#8a8a8a">swiss-manager — zsh</text>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="0.80s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="126"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">chess --version</tspan></text>
+    <text x="44" y="126"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">swiss-manager --version</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="1.35s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="158" fill="#9ca3af">chess 0.1.0</text>
+    <text x="44" y="158" fill="#9ca3af">swiss-manager 0.0.1</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="1.90s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="190"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">chess bench</tspan></text>
+    <text x="44" y="190"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">swiss-manager standings 1</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="2.45s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="222" fill="#9ca3af">perft(1): 20 nodes · 0.3ms</text>
+    <text x="44" y="222" fill="#9ca3af">  1  Carlsen      3.0</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="3.00s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="254" fill="#9ca3af">perft(2): 400 nodes · 1.1ms</text>
+    <text x="44" y="254" fill="#9ca3af">  2  Nakamura    2.5</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="3.55s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="286" fill="#9ca3af">perft(3): 8902 nodes · 18.4ms</text>
+    <text x="44" y="286" fill="#9ca3af">  3  So           2.0</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="4.10s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="318"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">chess play --depth 4</tspan></text>
+    <text x="44" y="318"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">swiss-manager pair 1</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="4.65s" dur="0.25s" fill="freeze"/>
@@ -40,31 +40,31 @@
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="5.20s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="382" fill="#9ca3af">depth 4 · 1.2M nps</text>
+    <text x="44" y="382" fill="#9ca3af">created tournament 1 (Open)</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="5.75s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="414" fill="#7dd3a8">bestmove g1f3 · score +0.35</text>
+    <text x="44" y="414" fill="#7dd3a8">So vs Anand</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="6.30s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="446"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">chess uci</tspan></text>
+    <text x="44" y="446"><tspan fill="#ff8a5c">$</tspan> <tspan fill="#e5e5e5">swiss-manager result 1 1 Carlsen Nakamura 1</tspan></text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="6.85s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="478" fill="#9ca3af">uci</text>
+    <text x="44" y="478" fill="#9ca3af">result recorded</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="7.40s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="510" fill="#9ca3af">readyok</text>
+    <text x="44" y="510" fill="#9ca3af">Carlsen - Nakamura = 1-0</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="7.95s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="542" fill="#9ca3af">position startpos</text>
+    <text x="44" y="542" fill="#9ca3af">swiss-manager standings 1</text>
   </g>
   <g opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="8.50s" dur="0.25s" fill="freeze"/>
-    <text x="44" y="574" fill="#7dd3a8">bestmove e2e4</text>
+    <text x="44" y="574" fill="#7dd3a8">  1  Carlsen      1.0</text>
   </g>
   <rect x="200" y="555" width="12" height="24" rx="2" fill="#e5e5e5">
     <animate attributeName="opacity" values="1;0;1" keyTimes="0;0.5;1" dur="1.1s" begin="9.35s" repeatCount="indefinite"/>

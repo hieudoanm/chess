@@ -1,24 +1,26 @@
-# chess
+# OpenSwissManager
 
-> chess is a UCI-compatible engine with alpha-beta search, NNUE evaluation, and perft-tested move generation — plus an MCP server so AI assistants can play and analyze games.
+> OpenSwissManager is a Swiss-system chess tournament manager — Dutch-style pairing, Buchholz/Sonneborn-Berger tiebreaks, and SQLite storage — shipped as a Rust CLI (swiss-manager) and a Tauri desktop app.
 
-- Repository: https://github.com/hieudoanm/chess
-- Site: https://hieudoanm.github.io/chess/
+- Repository: https://github.com/hieudoanm/open.swiss.manager
+- Site: https://hieudoanm.github.io/open.swiss.manager/
 
 ## Documentation
 
-### concepts
-
-- [Board and move generation](https://hieudoanm.github.io/chess/docs/concepts/board-and-move-generation/)
-- [Search and evaluation](https://hieudoanm.github.io/chess/docs/concepts/search-and-evaluation/)
 ### getting-started
 
-- [Installation](https://hieudoanm.github.io/chess/docs/getting-started/installation/)
-- [Quickstart](https://hieudoanm.github.io/chess/docs/getting-started/quickstart/)
+- [Installation](https://hieudoanm.github.io/open.swiss.manager/docs/getting-started/installation/)
+- [Quickstart](https://hieudoanm.github.io/open.swiss.manager/docs/getting-started/quickstart/)
 ### guides
 
-- [MCP server](https://hieudoanm.github.io/chess/docs/guides/mcp-server/)
-- [UCI protocol](https://hieudoanm.github.io/chess/docs/guides/uci-protocol/)
+- [CLI on macOS (Apple Silicon)](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-cli-macos-silicon/)
+- [CLI on macOS (Intel)](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-cli-macos-intel/)
+- [CLI on Linux](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-cli-linux/)
+- [CLI on Windows](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-cli-windows/)
+- [Desktop app on macOS (Apple Silicon)](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-desktop-macos-silicon/)
+- [Desktop app on macOS (Intel)](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-desktop-macos-intel/)
+- [Desktop app on Linux](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-desktop-linux/)
+- [Desktop app on Windows](https://hieudoanm.github.io/open.swiss.manager/docs/guides/how-to-install-desktop-windows/)
 ### overview
 
-- [chess documentation](https://hieudoanm.github.io/chess/docs/)
+- [OpenSwissManager documentation](https://hieudoanm.github.io/open.swiss.manager/docs/)

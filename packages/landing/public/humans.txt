@@ -1,7 +1,7 @@
 /* TEAM */
-Project: chess — a chess engine in one Rust binary
-Site: https://hieudoanm.github.io/chess/
-Source: https://github.com/hieudoanm/chess
+Project: OpenSwissManager — a Swiss-system chess tournament manager
+Site: https://hieudoanm.github.io/open.swiss.manager/
+Source: https://github.com/hieudoanm/open.swiss.manager
 
 /* SITE */
 Last update: 2026/11/08

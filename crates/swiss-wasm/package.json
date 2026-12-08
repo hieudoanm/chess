@@ -1,0 +1,19 @@
+{
+  "name": "@swiss-manager/wasm",
+  "version": "0.0.1",
+  "description": "OpenSwissManager - WebAssembly bindings for swiss-core",
+  "types": "./pkg/swiss_wasm.d.ts",
+  "main": "./pkg/swiss_wasm.js",
+  "exports": {
+    ".": {
+      "types": "./pkg/swiss_wasm.d.ts",
+      "import": "./pkg/swiss_wasm.js",
+      "default": "./pkg/swiss_wasm.js"
+    }
+  },
+  "license": "MIT",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "build:wasm": "make build-wasm"
+  }
+}

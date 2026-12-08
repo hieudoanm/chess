@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-cli/schema.json",
-  "productName": "Chess",
+  "productName": "OpenSwissManager",
   "version": "0.0.1",
-  "identifier": "io.github.hieudoanm.chess.tournaments",
+  "identifier": "io.github.hieudoanm.open.swiss.manager",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:3000",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Chess",
+        "title": "OpenSwissManager",
         "width": 1200,
         "height": 800,
         "resizable": true,

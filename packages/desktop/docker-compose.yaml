@@ -1,15 +1,15 @@
-# chess - Docker Compose
+# swiss-manager - Docker Compose
 # Serve the static export with nginx in a container. Runs the same image as
 # the Dockerfile in this directory:
 #   docker compose up -d
 #   open http://localhost:8080
 
 services:
-  chess:
+  swiss-manager:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: chess
+    container_name: swiss-manager
     restart: always
     ports:
       - '8080:8080'

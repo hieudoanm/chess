@@ -1,7 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useData } from '@/providers/DataProvider';
@@ -9,6 +9,7 @@ import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
 import { calculateStandings } from '@/data/models';
 import type { StandingSnapshot } from '@/types';
 import { StandingsTable } from './StandingsTable';
+import { swissStandings, type SwissStanding } from '@/lib/swiss';
 
 const StandingsPageContent: FC = () => {
   const searchParams = useSearchParams();
@@ -57,6 +58,25 @@ const StandingsPageContent: FC = () => {
       ),
     [tournamentMatches, tournamentParticipants]
   );
+
+  const [swissTable, setSwissTable] = useState<SwissStanding[] | null>(null);
+  useEffect(() => {
+    if (tournament?.format !== 'swiss') {
+      setSwissTable(null);
+      return;
+    }
+    let cancelled = false;
+    swissStandings(tournamentParticipants, tournamentMatches)
+      .then((s) => {
+        if (!cancelled) setSwissTable(s);
+      })
+      .catch(() => {
+        if (!cancelled) setSwissTable(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tournament?.format, tournamentParticipants, tournamentMatches]);
 
   const getParticipantName = (participantId: string): string =>
     tournamentParticipants.find((p) => p.id === participantId)?.name ??
@@ -161,6 +181,43 @@ const StandingsPageContent: FC = () => {
               standings={standings}
               getParticipantName={getParticipantName}
             />
+
+            {swissTable && swissTable.length > 0 && (
+              <div className="border-base-content/10 bg-base-200 rounded-2xl border p-4">
+                <h3 className="mb-1 text-sm font-medium">
+                  Swiss tiebreaks (swiss-core/wasm)
+                </h3>
+                <p className="text-base-content/50 mb-3 text-xs">
+                  Buchholz, Sonneborn-Berger and average-opponent tiebreaks.
+                </p>
+                <table className="table-sm table w-full">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Player</th>
+                      <th className="text-center">Pts</th>
+                      <th className="text-center">Buchholz</th>
+                      <th className="text-center">S-B</th>
+                      <th className="text-center">Avg</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {swissTable.map((s) => (
+                      <tr key={s.player.id}>
+                        <td>{s.rank}</td>
+                        <td>{s.player.name}</td>
+                        <td className="text-center">{s.points.toFixed(1)}</td>
+                        <td className="text-center">{s.buchholz.toFixed(1)}</td>
+                        <td className="text-center">
+                          {s.sonneborn_berger.toFixed(1)}
+                        </td>
+                        <td className="text-center">{s.average.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
             {standings.length === 0 && (
               <div className="text-base-content/50 py-8 text-center text-sm">

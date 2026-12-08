@@ -9,11 +9,13 @@ const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('chess-the
 
 const inter = Inter({ subsets: ['latin'] });
 
-const GITHUB = 'https://github.com/hieudoanm/chess';
-const BASE = process.env.NODE_ENV === 'production' ? '/chess' : '';
+const GITHUB = 'https://github.com/hieudoanm/open.swiss.manager';
+const BASE = process.env.NODE_ENV === 'production' ? '/open.swiss.manager' : '';
 // next/image with unoptimized does not apply basePath — mirror next.config.ts.
 const LOGO =
-  process.env.NODE_ENV === 'production' ? '/chess/logo.svg' : '/logo.svg';
+  process.env.NODE_ENV === 'production'
+    ? '/open.swiss.manager/logo.svg'
+    : '/logo.svg';
 
 const NAV_LINKS = [
   { label: 'Features', href: '#features' },
@@ -25,31 +27,37 @@ const NAV_LINKS = [
 ];
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hieudoanm.github.io/chess/'),
+  metadataBase: new URL('https://hieudoanm.github.io/open.swiss.manager/'),
   title: {
-    default: 'chess — a chess engine in one Rust binary',
-    template: '%s — chess',
+    default: 'OpenSwissManager — Swiss-system tournament manager',
+    template: '%s — OpenSwissManager',
   },
   description:
-    'chess is a UCI-compatible engine with alpha-beta search, NNUE evaluation, and perft-tested move generation — plus an MCP server so AI assistants can play and analyze games.',
+    'OpenSwissManager pairs and ranks Swiss-system chess tournaments — Dutch pairing, Buchholz/Sonneborn-Berger tiebreaks, SQLite storage — as a Rust CLI and a Tauri desktop app.',
   keywords: [
-    'chess engine',
-    'UCI protocol',
-    'alpha-beta search',
-    'NNUE',
-    'chess analysis',
-    'MCP server',
+    'chess tournament',
+    'swiss system',
+    'pairing',
+    'Buchholz',
+    'Sonneborn-Berger',
+    'tournament manager',
     'Rust',
+    'Tauri',
   ],
-  authors: [{ name: 'hieudoan', url: 'https://github.com/hieudoanm/chess' }],
+  authors: [
+    {
+      name: 'hieudoan',
+      url: 'https://github.com/hieudoanm/open.swiss.manager',
+    },
+  ],
   category: 'software',
   openGraph: {
-    siteName: 'chess',
+    siteName: 'OpenSwissManager',
     type: 'website',
-    title: 'chess — a chess engine in one Rust binary',
+    title: 'OpenSwissManager — Swiss-system tournament manager',
     description:
-      'chess is a UCI-compatible engine with alpha-beta search, NNUE evaluation, and perft-tested move generation — plus an MCP server so AI assistants can play and analyze games.',
-    url: 'https://hieudoanm.github.io/chess/',
+      'OpenSwissManager pairs and ranks Swiss-system chess tournaments — Dutch pairing, Buchholz/Sonneborn-Berger tiebreaks, SQLite storage — as a Rust CLI and a Tauri desktop app.',
+    url: 'https://hieudoanm.github.io/open.swiss.manager/',
     images: ['/og.png'],
   },
   twitter: { card: 'summary_large_image', images: ['/og.png'] },
@@ -66,19 +74,19 @@ const JSON_LD = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'chess',
-      url: 'https://hieudoanm.github.io/chess/',
+      name: 'OpenSwissManager',
+      url: 'https://hieudoanm.github.io/open.swiss.manager/',
       description:
-        'chess is a UCI-compatible engine with alpha-beta search, NNUE evaluation, and perft-tested move generation — plus an MCP server so AI assistants can play and analyze games.',
+        'OpenSwissManager pairs and ranks Swiss-system chess tournaments — Dutch pairing, Buchholz/Sonneborn-Berger tiebreaks, SQLite storage — as a Rust CLI and a Tauri desktop app.',
     },
     {
       '@type': 'SoftwareApplication',
-      name: 'chess',
-      applicationCategory: 'GameApplication',
+      name: 'OpenSwissManager',
+      applicationCategory: 'BusinessApplication',
       description:
-        'chess is a UCI-compatible engine with alpha-beta search, NNUE evaluation, and perft-tested move generation — plus an MCP server so AI assistants can play and analyze games.',
-      url: 'https://hieudoanm.github.io/chess/',
-      codeRepository: 'https://github.com/hieudoanm/chess',
+        'OpenSwissManager pairs and ranks Swiss-system chess tournaments — Dutch pairing, Buchholz/Sonneborn-Berger tiebreaks, SQLite storage — as a Rust CLI and a Tauri desktop app.',
+      url: 'https://hieudoanm.github.io/open.swiss.manager/',
+      codeRepository: 'https://github.com/hieudoanm/open.swiss.manager',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
   ],
@@ -101,15 +109,15 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
       <Navbar
-        name="chess"
+        name="OpenSwissManager"
         logoSrc={LOGO}
         links={NAV_LINKS}
         githubUrl={GITHUB}
       />
       {children}
       <Footer
-        name="chess"
-        tagline="Local chess engine · MIT licensed"
+        name="OpenSwissManager"
+        tagline="Swiss-system tournament manager · MIT licensed"
         githubUrl={GITHUB}
       />
     </body>

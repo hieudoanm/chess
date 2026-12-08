@@ -29,8 +29,8 @@
   <!-- Main -->
   <g font-family="Arial, Helvetica, sans-serif" fill="#E6E8ED">
     <text x="490" y="190" font-size="16" letter-spacing="3" fill="#7D8492">CHESS ENGINE</text>
-    <text x="484" y="280" font-size="76" font-weight="700" letter-spacing="-4">chess</text>
-    <text x="490" y="350" font-size="23" fill="#B0B5C0">A multi-crate UCI chess engine in Rust.</text>
+    <text x="484" y="280" font-size="76" font-weight="700" letter-spacing="-4">OpenSwissManager</text>
+    <text x="490" y="350" font-size="23" fill="#B0B5C0">Swiss-system tournament manager in Rust.</text>
   </g>
 
   <!-- Footer -->

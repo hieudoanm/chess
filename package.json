@@ -1,8 +1,8 @@
 {
-  "name": "@chess/workspace",
+  "name": "@swiss-manager/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "Chess",
+  "description": "OpenSwissManager — Swiss-system tournament manager",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",

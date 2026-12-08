@@ -168,7 +168,7 @@ describe('ExportModal', () => {
     expect(mockedExportToCSV).toHaveBeenCalled();
     expect(mockedDownloadFile).toHaveBeenCalledWith(
       'a,b',
-      'chess-export.csv',
+      'swiss-manager-export.csv',
       'text/csv'
     );
   });
@@ -179,7 +179,7 @@ describe('ExportModal', () => {
     expect(mockedExportTournamentToCSV).toHaveBeenCalled();
     expect(mockedDownloadFile).toHaveBeenCalledWith(
       'a,b',
-      'chess-t1.csv',
+      'swiss-manager-t1.csv',
       'text/csv'
     );
   });
@@ -199,7 +199,7 @@ describe('ExportModal', () => {
     expect(mockedExportToJSON).toHaveBeenCalled();
     expect(mockedDownloadFile).toHaveBeenCalledWith(
       '{}',
-      'chess-backup.json',
+      'swiss-manager-backup.json',
       'application/json'
     );
   });
@@ -209,7 +209,7 @@ describe('ExportModal', () => {
     fireEvent.click(screen.getByText('JSON Backup'));
     expect(mockedDownloadFile).toHaveBeenCalledWith(
       '{}',
-      'chess-t1-backup.json',
+      'swiss-manager-t1-backup.json',
       'application/json'
     );
   });
@@ -229,7 +229,7 @@ describe('ExportModal', () => {
     await waitFor(() => expect(mockedExportToSQLite).toHaveBeenCalled());
     expect(mockedDownloadFile).toHaveBeenCalledWith(
       expect.any(Blob),
-      'chess-export.db',
+      'swiss-manager-export.db',
       'application/x-sqlite3'
     );
   });
@@ -571,7 +571,7 @@ describe('ExportModal', () => {
     await waitFor(() =>
       expect(mockedDownloadFile).toHaveBeenCalledWith(
         expect.any(Blob),
-        'chess-t1.db',
+        'swiss-manager-t1.db',
         'application/x-sqlite3'
       )
     );

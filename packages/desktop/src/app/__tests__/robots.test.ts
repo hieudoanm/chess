@@ -12,7 +12,7 @@ describe('robots', () => {
   it('returns sitemap URL', () => {
     const result = robots();
     expect(result.sitemap).toBe(
-      'https://hieudoanm.github.io/chess/sitemap.xml'
+      'https://hieudoanm.github.io/open.swiss.manager/sitemap.xml'
     );
   });
 });

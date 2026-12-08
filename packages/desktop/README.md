@@ -1,6 +1,6 @@
-# chess-desktop
+# swiss-manager-desktop
 
-Desktop tournament manager for the `chess` platform — create and manage chess
+Desktop tournament manager for OpenSwissManager — create and manage chess
 tournaments across all formats (single/double elimination, round robin, groups,
 swiss), with participants, matches, standings, brackets, and export/import.
 

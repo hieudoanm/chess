@@ -1,0 +1,14 @@
+[package]
+name = "swiss-wasm"
+description = "OpenSwissManager wasm bindings (pairing, tiebreaks)"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+swiss-core = { path = "../swiss-core" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.157"
+wasm-bindgen = "=0.2.130"

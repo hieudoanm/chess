@@ -1,20 +1,20 @@
 {
-  "name": "chess-desktop",
+  "name": "swiss-manager-desktop",
   "version": "0.0.1",
   "private": true,
-  "description": "Chess Tournaments - desktop tournament manager",
+  "description": "OpenSwissManager - Swiss-system tournament manager",
   "keywords": [
     "chess",
     "tournament",
     "desktop"
   ],
-  "homepage": "https://github.com/hieudoanm/chess",
+  "homepage": "https://github.com/hieudoanm/open.swiss.manager",
   "bugs": {
-    "url": "https://github.com/hieudoanm/chess/issues"
+    "url": "https://github.com/hieudoanm/open.swiss.manager/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/hieudoanm/chess.git"
+    "url": "git+ssh://git@github.com/hieudoanm/open.swiss.manager.git"
   },
   "license": "MIT",
   "author": {
@@ -43,7 +43,9 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@swiss-manager/wasm": "workspace:*",
     "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-sql": "2.4.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

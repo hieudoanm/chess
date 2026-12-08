@@ -1,40 +1,23 @@
 # Installation
 
-## One-command install
-
-Downloads a prebuilt binary for your platform, or builds from source with Cargo
-when no prebuilt artifact matches:
+## Prebuilt binary
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hieudoanm/chess/master/scripts/install.sh | sh
+curl -fsSL https://github.com/hieudoanm/open.swiss.manager/raw/master/scripts/install.sh | bash
 ```
 
-The binary is installed to `~/.local/bin` by default; override with
-`INSTALL_DIR`.
+Installs `swiss-manager` to `~/.local/bin` (or a writable system directory).
+
+Or download a binary directly from the
+[releases page](https://github.com/hieudoanm/open.swiss.manager/releases/latest).
 
 ## From source
 
 ```bash
-cargo build --release
+git clone https://github.com/hieudoanm/open.swiss.manager.git
+cd open.swiss.manager
+cargo build --release -p swiss-cli
+./target/release/swiss-manager --help
 ```
 
-The binary lands at `target/release/chess`.
-
-## From a local checkout
-
-```bash
-./scripts/install-local.sh
-```
-
-## Requirements
-
-- Rust stable toolchain (for source builds)
-- Nothing else — the engine is a single static binary with no runtime
-  dependencies.
-
-## Per-platform guides
-
-- [macOS (Apple Silicon)](../guides/how-to-install-cli-macos-silicon.md)
-- [macOS (Intel)](../guides/how-to-install-cli-macos-intel.md)
-- [Linux](../guides/how-to-install-cli-linux.md)
-- [Windows](../guides/how-to-install-cli-windows.md)
+Rust stable is the only requirement.

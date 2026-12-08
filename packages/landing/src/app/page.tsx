@@ -6,128 +6,137 @@ import Hero from '@/components/molecules/Hero';
 import SectionHead from '@/components/molecules/SectionHead';
 import Terminal from '@/components/molecules/Terminal';
 import {
-  PiBrain,
-  PiRobot,
   PiGitBranch,
+  PiTrophy,
   PiTerminal,
+  PiDatabase,
   PiLightning,
+  PiDesktop,
 } from 'react-icons/pi';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-const GITHUB = 'https://github.com/hieudoanm/chess';
+const GITHUB = 'https://github.com/hieudoanm/open.swiss.manager';
 
 const FEATURES: Feature[] = [
   {
-    icon: PiTerminal,
-    title: 'UCI compatible',
-    body: 'Speaks the standard UCI protocol — plug it into any GUI or GUI-compatible tool. Supports position setup from FEN or move lists, depth and time controls, and ponder.',
-  },
-  {
     icon: PiGitBranch,
-    title: 'Alpha-beta search',
-    body: 'Negamax with alpha-beta pruning and a transposition table — iterative deepening over a fully legal move generator.',
+    title: 'Swiss & round-robin pairing',
+    body: 'Dutch-style Swiss pairing with score-group ordering, rematch avoidance, and color balancing — plus circle-method round-robin schedules.',
   },
   {
-    icon: PiBrain,
-    title: 'NNUE evaluation',
-    body: 'Neural network evaluation with an incrementally updated accumulator — refreshed only for the pieces that moved, not the whole board.',
-  },
-  {
-    icon: PiRobot,
-    title: 'MCP server',
-    body: 'Built-in Model Context Protocol server over stdio JSON-RPC — tools for new games, board state, legal moves, and best-move queries for AI agents.',
+    icon: PiTrophy,
+    title: 'FIDE-style tiebreaks',
+    body: 'Buchholz, Sonneborn-Berger, average opponent rating, and progress — standings sorted exactly the way arbiters expect.',
   },
   {
     icon: PiTerminal,
     title: 'Scriptable CLI',
-    body: 'chess play for interactive games, chess moves and chess board for position inspection, chess bench for perft benchmarks, chess fen for FEN export.',
+    body: 'swiss-manager new / add / pair / result / standings / export — every tournament operation from the shell, data in one SQLite file.',
+  },
+  {
+    icon: PiDatabase,
+    title: 'SQLite storage',
+    body: 'Tournaments, players, pairings, and results live in a single SQLite database — shared by the CLI, the desktop app, and exports.',
+  },
+  {
+    icon: PiDesktop,
+    title: 'Tauri desktop app',
+    body: 'A native desktop app for live tournament administration — pairings, result entry, and live standings without touching the command line.',
   },
   {
     icon: PiLightning,
     title: 'Fast & lean',
-    body: 'No runtime dependencies, no daemon, no account. A single static binary that searches millions of nodes per second.',
+    body: 'No runtime dependencies, no daemon, no account. A single static binary for the CLI and a small native bundle for the desktop.',
   },
 ];
 
 const HERO_LINES = [
-  '$ chess uci',
-  'id name chess',
-  'uciok',
-  'position startpos moves e2e4 e7e5',
-  'go depth 3',
-  'bestmove g1f3',
+  '$ swiss-manager new Open --rounds 7',
+  'created tournament 1 (Open)',
+  '$ swiss-manager pair 1',
+  'Hikaru vs Giri',
+  'Carlsen vs Nakamura',
+  'So vs Anand',
+  '$ swiss-manager standings 1',
+  '1  Carlsen   3.0',
+  '2  Nakamura 2.5',
+  '3  Hikaru   2.0',
 ];
 
 const DEMO_TERMINALS: { caption: string; lines: string[]; wide?: boolean }[] = [
   {
-    caption: 'UCI session',
+    caption: 'Run a Swiss tournament',
     wide: true,
     lines: [
-      '$ chess uci',
-      'uci',
-      'id name chess',
-      'id author Kilo',
-      'uciok',
-      'position startpos moves e2e4 e7e5',
-      'go depth 3',
-      'bestmove g1f3',
+      '$ swiss-manager new Open --rounds 7',
+      'created tournament 1 (Open)',
+      '$ swiss-manager add 1 Carlsen --title GM --rating 2830',
+      'added player 1 (Carlsen)',
+      '$ swiss-manager add 1 Nakamura --title GM --rating 2790',
+      'added player 2 (Nakamura)',
+      '$ swiss-manager pair 1',
+      'Carlsen vs Nakamura',
+      '$ swiss-manager result 1 1 Carlsen Nakamura 1',
+      'recorded Carlsen - Nakamura = 1 in round 1',
+      '$ swiss-manager standings 1',
+      '  1  Carlsen      1.0',
+      '  2  Nakamura    0.0',
     ],
   },
   {
-    caption: 'Inspect the position',
+    caption: 'Inspect pairings',
     lines: [
-      '$ chess board',
-      'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
-      '$ chess moves | head -4',
-      'b1c3',
-      'b1a3',
-      'g1h3',
-      'g1f3',
+      '$ swiss-manager pair 1',
+      'Carlsen vs Nakamura',
+      'So vs Anand',
+      'Giri vs Firouzja',
+      '$ swiss-manager games 1 1',
+      'Carlsen - Nakamura: *',
+      'So - Anand: *',
+      'Giri - Firouzja: *',
     ],
   },
   {
-    caption: 'Benchmark move generation',
+    caption: 'Standings with tiebreaks',
     lines: [
-      '$ chess bench',
-      'depth 1: 20 nodes (1506.25 ns/node) OK (expected 20)',
-      'depth 2: 400 nodes (200.52 ns/node) OK (expected 400)',
-      'depth 3: 8902 nodes (129.37 ns/node) OK (expected 8902)',
-      'depth 4: 197281 nodes (181.92 ns/node) OK (expected 197281)',
-      'depth 5: 4865609 nodes (111.67 ns/node) OK (expected 4865609)',
-      'total: 5072212 nodes in 0.58s = 8737744 nps',
+      '$ swiss-manager standings 1',
+      '  #  player                pts  buchh.     s-b     avg',
+      '  1  Carlsen                3.0    12.0     9.0     5.5',
+      '  2  Nakamura              2.5    11.5     8.0     5.2',
+      '  3  So                     2.5    10.0     7.0     4.8',
+      '  4  Anand                  2.0     9.5     6.5     4.4',
     ],
   },
 ];
 
 const STEPS = [
   {
-    title: 'Generate',
-    body: 'chess-core produces every pseudo-legal move — including castling, en passant, and promotions — then filters out any move that leaves its own king in check.',
-    snippet: 'chess moves',
+    title: 'Create & seed',
+    body: 'Define the tournament — Swiss or round-robin, number of rounds — and add players with titles and ratings for seeding.',
+    snippet: 'swiss-manager new Open --rounds 7',
   },
   {
-    title: 'Evaluate',
-    body: "chess-core's NNUE network scores positions through an incrementally maintained accumulator — only changed feature weights are refreshed per move.",
-    snippet: 'nnue_weights.bin',
+    title: 'Pair',
+    body: 'swiss-core ranks players by points and tiebreaks, then pairs adjacent score groups while avoiding rematches and balancing colors.',
+    snippet: 'swiss-manager pair 1',
   },
   {
-    title: 'Search',
-    body: 'chess-engine runs negamax with alpha-beta pruning and a transposition table, returning the best move over UCI or the interactive CLI.',
-    snippet: 'chess uci → bestmove g1f3',
+    title: 'Record & rank',
+    body: 'Enter results as you go; standings recompute Buchholz, Sonneborn-Berger, and average tiebreaks on every query.',
+    snippet: 'swiss-manager standings 1',
   },
 ];
 
 const INSTALL_LINES = [
   '$ ./scripts/install.sh',
-  'chess installed to ~/.local/bin/chess',
-  '$ chess uci',
-  'id name chess',
-  'uciok',
-  '$ chess bench',
-  'total: 5072212 nodes in 0.58s = 8737744 nps',
+  'Installed swiss-manager to ~/.local/bin/swiss-manager',
+  '$ swiss-manager new Open --rounds 7',
+  'created tournament 1 (Open)',
+  '$ swiss-manager pair 1',
+  'Carlsen vs Nakamura',
 ];
 
 const StepCard: FC<{ step: (typeof STEPS)[number]; index: number }> = ({
@@ -151,21 +160,21 @@ const StepCard: FC<{ step: (typeof STEPS)[number]; index: number }> = ({
 const HomePage: NextPage = () => (
   <main>
     <Hero
-      title="Checkmate, computed locally."
-      description="chess is a UCI-compatible engine with negamax alpha-beta search, incremental NNUE evaluation, and a transposition table — plus an MCP server so AI assistants can play and analyze games. One Rust binary, no runtime dependencies."
+      title="Run your tournament, Swiss-style."
+      description="OpenSwissManager pairs Swiss-system chess tournaments with Buchholz and Sonneborn-Berger tiebreaks — as a scriptable Rust CLI, a SQLite-backed store, and a Tauri desktop app. No accounts, no cloud, no dependencies."
       primary={{ label: 'Get started', href: '#install' }}
       secondary={{ label: 'See it in action', href: '#demo' }}
       stats={[
-        { value: '~9M', label: 'nodes searched per second' },
-        { value: 'UCI + MCP', label: 'GUI and agent interfaces' },
-        { value: 'perft-tested', label: 'verified move generation' },
+        { value: 'Swiss + RR', label: 'pairing formats' },
+        { value: 'BH · SB · Avg', label: 'tiebreaks' },
+        { value: 'SQLite', label: 'single-file storage' },
       ]}>
       <Terminal lines={HERO_LINES} />
     </Hero>
 
     <Features
       title="Features"
-      description="A complete engine in a single binary — search, evaluation, and interfaces, all local and deterministic."
+      description="Tournament administration end to end — pairing, results, standings, and a desktop app, all local and deterministic."
       features={FEATURES}
     />
 
@@ -173,7 +182,7 @@ const HomePage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="See it in action"
-          description="Drive the engine over UCI, inspect positions from the shell, or benchmark move generation with perft."
+          description="Create a tournament, pair a round, enter results, and read live standings — all from the CLI."
         />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {DEMO_TERMINALS.map((t) => (
@@ -191,7 +200,7 @@ const HomePage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="How it works"
-          description="Generate, evaluate, search — a tight loop over a fully legal move generator, with NNUE doing the positional heavy lifting."
+          description="Create, pair, record — swiss-core ranks by points and tiebreaks, pairs adjacent score groups, and keeps colors balanced."
         />
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {STEPS.map((step, i) => (
@@ -227,8 +236,8 @@ const HomePage: NextPage = () => (
     </section>
 
     <CTA
-      title="Ready to checkmate?"
-      description="One binary, one command — install chess and start analyzing."
+      title="Ready to pair?"
+      description="One binary, one command — install swiss-manager and run your next Swiss."
       primary={{ label: 'Download', href: '/downloads/' }}
       secondary={{ label: 'View Docs', href: '/docs/' }}
     />

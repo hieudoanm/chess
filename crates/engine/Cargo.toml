@@ -1,8 +1,0 @@
-[package]
-name = "chess-engine"
-description = "Chess engine search and evaluation"
-version.workspace = true
-edition.workspace = true
-
-[dependencies]
-chess-core = { path = "../core" }

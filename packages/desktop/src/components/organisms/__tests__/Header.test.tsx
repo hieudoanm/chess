@@ -9,9 +9,9 @@ beforeEach(() => {
 });
 
 describe('Header', () => {
-  it('renders Chess logo', () => {
+  it('renders OpenSwissManager logo', () => {
     render(<Header />);
-    expect(screen.getByText('Chess')).toBeInTheDocument();
+    expect(screen.getByText('OpenSwissManager')).toBeInTheDocument();
   });
 
   it('renders nav links', () => {
@@ -30,7 +30,7 @@ describe('Header', () => {
     render(<Header />);
     await user.click(screen.getByTestId('theme-toggle'));
     expect(document.documentElement.getAttribute('data-theme')).toBe(
-      'chess-dark'
+      'chess-light'
     );
   });
 
@@ -41,7 +41,7 @@ describe('Header', () => {
     await user.click(toggle);
     await user.click(toggle);
     expect(document.documentElement.getAttribute('data-theme')).toBe(
-      'chess-light'
+      'chess-dark'
     );
   });
 
@@ -49,13 +49,13 @@ describe('Header', () => {
     const user = userEvent.setup();
     render(<Header />);
     await user.click(screen.getByTestId('theme-toggle'));
-    expect(localStorage.getItem('chess-theme')).toBe('chess-dark');
+    expect(localStorage.getItem('chess-theme')).toBe('chess-light');
   });
 
   it('sets data-theme attribute on html', () => {
     render(<Header />);
     expect(document.documentElement.getAttribute('data-theme')).toBe(
-      'chess-light'
+      'chess-dark'
     );
   });
 

@@ -1,72 +1,110 @@
 @plugin 'daisyui' {
   themes:
-    chess-light --default,
-    chess-dark;
+    chess-dark --default,
+    chess-light;
 }
 
 @plugin 'daisyui/theme' {
   name: 'chess-light';
-  default: true;
+  default: false;
+  prefersdark: false;
   color-scheme: 'light';
-  --color-base-100: #fffbeb;
-  --color-base-200: #fdf1ce;
-  --color-base-300: #f7e19b;
-  --color-base-content: #33260a;
-  --color-primary: #ca8a04;
-  --color-primary-content: #241b00;
-  --color-secondary: #1e3a5f;
-  --color-secondary-content: #ffffff;
-  --color-accent: #0e7490;
-  --color-accent-content: #ffffff;
-  --color-neutral: #8a6d23;
-  --color-neutral-content: #fffbeb;
-  --color-info: #0284c7;
-  --color-info-content: #ffffff;
-  --color-success: #16a34a;
-  --color-success-content: #ffffff;
-  --color-warning: #d97706;
-  --color-warning-content: #1f0f00;
-  --color-error: #dc2626;
-  --color-error-content: #ffffff;
-  --radius-selector: 2rem;
-  --radius-field: 2rem;
-  --radius-box: 2rem;
+  --color-base-100: oklch(97.3% 0.003 264.5);
+  --color-base-200: oklch(95.2% 0.006 264.5);
+  --color-base-300: oklch(92.7% 0.009 258.3);
+  --color-base-content: oklch(26% 0.016 264.2);
+  --color-primary: oklch(51.7% 0.133 253.9);
+  --color-primary-content: oklch(100% 0 0);
+  --color-secondary: oklch(51.5% 0.154 295.1);
+  --color-secondary-content: oklch(100% 0 0);
+  --color-accent: oklch(51.9% 0.104 157.1);
+  --color-accent-content: oklch(100% 0 0);
+  --color-neutral: oklch(26% 0.016 264.2);
+  --color-neutral-content: oklch(97.3% 0.003 264.5);
+  --color-info: oklch(51.7% 0.133 253.9);
+  --color-info-content: oklch(100% 0 0);
+  --color-success: oklch(51.9% 0.104 157.1);
+  --color-success-content: oklch(100% 0 0);
+  --color-warning: oklch(54.2% 0.105 86.3);
+  --color-warning-content: oklch(100% 0 0);
+  --color-error: oklch(55.2% 0.17 18.9);
+  --color-error-content: oklch(100% 0 0);
+  /* Extended Palette */
+  --color-red: oklch(55.2% 0.17 18.9);
+  --color-orange: oklch(53.9% 0.137 45);
+  --color-yellow: oklch(54.2% 0.105 86.3);
+  --color-green: oklch(51.9% 0.104 157.1);
+  --color-blue: oklch(51.7% 0.133 253.9);
+  --color-purple: oklch(51.5% 0.154 295.1);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
+}
+
+/* ---------- docs prose (Tailwind Typography, literal theme values) ---------- */
+
+.prose {
+  --tw-prose-body: var(--color-base-content);
+  --tw-prose-headings: var(--color-base-content);
+  --tw-prose-lead: #6b7280;
+  --tw-prose-links: var(--color-primary);
+  --tw-prose-bold: var(--color-base-content);
+  --tw-prose-counters: #6b7280;
+  --tw-prose-bullets: var(--color-base-300);
+  --tw-prose-hr: var(--color-base-300);
+  --tw-prose-quotes: #6b7280;
+  --tw-prose-quote-borders: var(--color-primary);
+  --tw-prose-captions: #6b7280;
+  --tw-prose-code: var(--color-base-content);
+  --tw-prose-pre-code: #e8e8e8;
+  --tw-prose-pre-bg: #111827;
+  --tw-prose-th-borders: var(--color-base-300);
+  --tw-prose-td-borders: var(--color-base-300);
 }
 
 @plugin 'daisyui/theme' {
   name: 'chess-dark';
+  default: true;
+  prefersdark: true;
   color-scheme: 'dark';
-  --color-base-100: #191300;
-  --color-base-200: #221a06;
-  --color-base-300: #3a2d12;
-  --color-base-content: #faeec4;
-  --color-primary: #eab308;
-  --color-primary-content: #241b00;
-  --color-secondary: #2f6f9e;
-  --color-secondary-content: #07121c;
-  --color-accent: #0ea5e9;
-  --color-accent-content: #052029;
-  --color-neutral: #3a2d12;
-  --color-neutral-content: #faeec4;
-  --color-info: #38bdf8;
-  --color-info-content: #052029;
-  --color-success: #22c55e;
-  --color-success-content: #042718;
-  --color-warning: #f59e0b;
-  --color-warning-content: #241700;
-  --color-error: #fb7185;
-  --color-error-content: #2b0508;
-  --radius-selector: 2rem;
-  --radius-field: 2rem;
-  --radius-box: 2rem;
+  --color-base-100: oklch(21.8% 0.012 270.8);
+  --color-base-200: oklch(25.7% 0.016 269.1);
+  --color-base-300: oklch(29.7% 0.019 268);
+  --color-base-content: oklch(93.1% 0.007 268.5);
+  --color-primary: oklch(72.5% 0.128 256.3);
+  --color-primary-content: oklch(21.8% 0.012 270.8);
+  --color-secondary: oklch(72.1% 0.144 295);
+  --color-secondary-content: oklch(21.8% 0.012 270.8);
+  --color-accent: oklch(77% 0.107 158.1);
+  --color-accent-content: oklch(21.8% 0.012 270.8);
+  --color-neutral: oklch(29.7% 0.019 268);
+  --color-neutral-content: oklch(93.1% 0.007 268.5);
+  --color-info: oklch(72.5% 0.128 256.3);
+  --color-info-content: oklch(21.8% 0.012 270.8);
+  --color-success: oklch(77% 0.107 158.1);
+  --color-success-content: oklch(21.8% 0.012 270.8);
+  --color-warning: oklch(83.9% 0.118 88.2);
+  --color-warning-content: oklch(21.8% 0.012 270.8);
+  --color-error: oklch(69.2% 0.164 17.8);
+  --color-error-content: oklch(21.8% 0.012 270.8);
+  /* Extended Palette */
+  --color-red: oklch(69.2% 0.164 17.8);
+  --color-orange: oklch(76.6% 0.129 51.9);
+  --color-yellow: oklch(83.9% 0.118 88.2);
+  --color-green: oklch(77% 0.107 158.1);
+  --color-blue: oklch(72.5% 0.128 256.3);
+  --color-purple: oklch(72.1% 0.144 295);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
 }

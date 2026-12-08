@@ -4,7 +4,6 @@ import type { FC } from 'react';
 
 import {
   PiAppleLogo,
-  PiBrain,
   PiDownloadSimple,
   PiLinuxLogo,
   PiTerminal,
@@ -16,11 +15,11 @@ import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 export const metadata: Metadata = {
   title: 'Downloads',
   description:
-    'Download chess — the engine CLI and desktop tournament manager — for macOS, Windows, and Linux.',
+    'Download swiss-manager — the Swiss-system tournament CLI and the OpenSwissManager desktop app — for macOS, Windows, and Linux.',
   alternates: { canonical: '/downloads/' },
 };
 
-const GITHUB = 'https://github.com/hieudoanm/chess';
+const GITHUB = 'https://github.com/hieudoanm/open.swiss.manager';
 const RELEASES = `${GITHUB}/releases/latest/download`;
 const RELEASE_PAGE = `${GITHUB}/releases/latest`;
 const INSTALL_SH = `curl -fsSL ${GITHUB}/raw/master/scripts/install.sh`;
@@ -33,7 +32,7 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: 'Apple Silicon',
-        href: `${RELEASES}/cli-chess-aarch64-apple-darwin`,
+        href: `${RELEASES}/cli-swiss-manager-aarch64-apple-darwin`,
       },
     ],
   },
@@ -42,7 +41,10 @@ const CLI: DownloadCell[] = [
     icon: PiAppleLogo,
     desc: 'Intel-based Macs.',
     assets: [
-      { label: 'Intel', href: `${RELEASES}/cli-chess-x86_64-apple-darwin` },
+      {
+        label: 'Intel',
+        href: `${RELEASES}/cli-swiss-manager-x86_64-apple-darwin`,
+      },
     ],
   },
   {
@@ -52,11 +54,11 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: 'x86_64',
-        href: `${RELEASES}/cli-chess-x86_64-unknown-linux-gnu`,
+        href: `${RELEASES}/cli-swiss-manager-x86_64-unknown-linux-gnu`,
       },
       {
         label: 'ARM64',
-        href: `${RELEASES}/cli-chess-aarch64-unknown-linux-gnu`,
+        href: `${RELEASES}/cli-swiss-manager-aarch64-unknown-linux-gnu`,
       },
     ],
   },
@@ -67,11 +69,11 @@ const CLI: DownloadCell[] = [
     assets: [
       {
         label: '.exe',
-        href: `${RELEASES}/cli-chess-x86_64-pc-windows-msvc.exe`,
+        href: `${RELEASES}/cli-swiss-manager-x86_64-pc-windows-msvc.exe`,
       },
       {
         label: 'ARM64 (.exe)',
-        href: `${RELEASES}/cli-chess-aarch64-pc-windows-msvc.exe`,
+        href: `${RELEASES}/cli-swiss-manager-aarch64-pc-windows-msvc.exe`,
       },
     ],
   },
@@ -86,11 +88,11 @@ const DESKTOP_X64: DownloadCell[] = [
     assets: [
       {
         label: '.dmg',
-        href: `${RELEASES}/desktop-chess-x86_64-apple-darwin.dmg`,
+        href: `${RELEASES}/desktop-swiss-manager-x86_64-apple-darwin.dmg`,
       },
       {
         label: '.app.zip',
-        href: `${RELEASES}/desktop-chess-x86_64-apple-darwin.app.zip`,
+        href: `${RELEASES}/desktop-swiss-manager-x86_64-apple-darwin.app.zip`,
       },
     ],
   },
@@ -102,15 +104,15 @@ const DESKTOP_X64: DownloadCell[] = [
     assets: [
       {
         label: '.deb',
-        href: `${RELEASES}/desktop-chess-x86_64-unknown-linux-gnu.deb`,
+        href: `${RELEASES}/desktop-swiss-manager-x86_64-unknown-linux-gnu.deb`,
       },
       {
         label: '.rpm',
-        href: `${RELEASES}/desktop-chess-x86_64-unknown-linux-gnu.rpm`,
+        href: `${RELEASES}/desktop-swiss-manager-x86_64-unknown-linux-gnu.rpm`,
       },
       {
         label: '.AppImage',
-        href: `${RELEASES}/desktop-chess-x86_64-unknown-linux-gnu.AppImage`,
+        href: `${RELEASES}/desktop-swiss-manager-x86_64-unknown-linux-gnu.AppImage`,
       },
     ],
   },
@@ -122,11 +124,11 @@ const DESKTOP_X64: DownloadCell[] = [
     assets: [
       {
         label: '.msi',
-        href: `${RELEASES}/desktop-chess-x86_64-pc-windows-msvc.msi`,
+        href: `${RELEASES}/desktop-swiss-manager-x86_64-pc-windows-msvc.msi`,
       },
       {
         label: 'setup .exe',
-        href: `${RELEASES}/desktop-chess-x86_64-pc-windows-msvc-setup.exe`,
+        href: `${RELEASES}/desktop-swiss-manager-x86_64-pc-windows-msvc-setup.exe`,
       },
     ],
   },
@@ -141,11 +143,11 @@ const DESKTOP_ARM: DownloadCell[] = [
     assets: [
       {
         label: '.dmg',
-        href: `${RELEASES}/desktop-chess-aarch64-apple-darwin.dmg`,
+        href: `${RELEASES}/desktop-swiss-manager-aarch64-apple-darwin.dmg`,
       },
       {
         label: '.app.zip',
-        href: `${RELEASES}/desktop-chess-aarch64-apple-darwin.app.zip`,
+        href: `${RELEASES}/desktop-swiss-manager-aarch64-apple-darwin.app.zip`,
       },
     ],
   },
@@ -157,15 +159,15 @@ const DESKTOP_ARM: DownloadCell[] = [
     assets: [
       {
         label: '.deb',
-        href: `${RELEASES}/desktop-chess-aarch64-unknown-linux-gnu.deb`,
+        href: `${RELEASES}/desktop-swiss-manager-aarch64-unknown-linux-gnu.deb`,
       },
       {
         label: '.rpm',
-        href: `${RELEASES}/desktop-chess-aarch64-unknown-linux-gnu.rpm`,
+        href: `${RELEASES}/desktop-swiss-manager-aarch64-unknown-linux-gnu.rpm`,
       },
       {
         label: '.AppImage',
-        href: `${RELEASES}/desktop-chess-aarch64-unknown-linux-gnu.AppImage`,
+        href: `${RELEASES}/desktop-swiss-manager-aarch64-unknown-linux-gnu.AppImage`,
       },
     ],
   },
@@ -177,22 +179,20 @@ const DESKTOP_ARM: DownloadCell[] = [
     assets: [
       {
         label: '.msi',
-        href: `${RELEASES}/desktop-chess-aarch64-pc-windows-msvc.msi`,
+        href: `${RELEASES}/desktop-swiss-manager-aarch64-pc-windows-msvc.msi`,
       },
       {
         label: 'setup .exe',
-        href: `${RELEASES}/desktop-chess-aarch64-pc-windows-msvc-setup.exe`,
+        href: `${RELEASES}/desktop-swiss-manager-aarch64-pc-windows-msvc-setup.exe`,
       },
     ],
   },
 ];
 
-const MODELS: DownloadCell[] = [];
-
 const Downloads: FC = () => (
   <DownloadsTemplate
-    title="Download chess"
-    tagline="The UCI-compatible engine with alpha-beta search and an MCP server, and the Chess desktop tournament manager."
+    title="Download OpenSwissManager"
+    tagline="The swiss-manager CLI and the OpenSwissManager Tauri desktop app — Swiss pairing, tiebreaks, SQLite storage."
     releaseUrl={RELEASE_PAGE}
     sections={[
       { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
@@ -204,8 +204,8 @@ const Downloads: FC = () => (
         note: (
           <>
             <p className="text-base-content/60 mt-4 text-sm">
-              Desktop builds are the Chess app — a Tauri tournament manager with
-              local SQLite (sql.js). Step-by-step guides:{' '}
+              Desktop builds are the OpenSwissManager app — a Tauri tournament
+              manager with local SQLite storage. Step-by-step guides:{' '}
               <Link
                 href="/docs/guides/how-to-install-desktop-macos-silicon/"
                 className="text-primary">
@@ -234,9 +234,6 @@ const Downloads: FC = () => (
         cells: DESKTOP_ARM,
         dropdown: true,
       },
-      ...(MODELS.length > 0
-        ? [{ icon: PiBrain, title: 'Models', cells: MODELS }]
-        : []),
     ]}
     panels={[
       {
@@ -249,7 +246,8 @@ const Downloads: FC = () => (
             <strong>Open</strong>, or remove the quarantine attribute:
           </>
         ),
-        command: 'xattr -dr com.apple.quarantine /Applications/Chess.app',
+        command:
+          'xattr -dr com.apple.quarantine /Applications/OpenSwissManager.app',
       },
       {
         icon: PiTerminal,

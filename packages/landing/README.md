@@ -1,9 +1,9 @@
 # packages/landing
 
-Landing site + documentation for chess — Next.js 16 (App Router) static export
-(`output: "export"`), Tailwind CSS v4 + DaisyUI 5, deployed to GitHub Pages at
-<https://hieudoanm.github.io/chess/> (`basePath`/`assetPrefix` are `/chess` in
-production builds).
+Landing site + documentation for OpenSwissManager — Next.js 16 (App Router)
+static export (`output: "export"`), Tailwind CSS v4 + DaisyUI 5, deployed to
+GitHub Pages at <https://hieudoanm.github.io/open.swiss.manager/>
+(`basePath`/`assetPrefix` are `/open.swiss.manager` in production builds).
 
 ## Commands
 

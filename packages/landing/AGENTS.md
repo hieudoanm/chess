@@ -1,8 +1,9 @@
 # AGENTS.md — packages/landing
 
 Next.js 16 (App Router) static-export landing page + Tailwind CSS v4 + DaisyUI
-5, deployed to GitHub Pages at `https://hieudoanm.github.io/chess/` (project
-site — `basePath: "/chess"`, `assetPrefix` likewise in production).
+5, deployed to GitHub Pages at `https://hieudoanm.github.io/open.swiss.manager/`
+(project site — `basePath: "/open.swiss.manager"`, `assetPrefix` likewise in
+production).
 
 ## Structure
 
@@ -13,10 +14,10 @@ site — `basePath: "/chess"`, `assetPrefix` likewise in production).
   `CTA`, `Footer`, `SectionHead`, `Terminal`). These files are **byte-identical
   across all `hieudoanm/*/packages/landing` repos** — do not fork them; pass
   content via props instead.
-- `src/app/globals.css` — Tailwind v4 imports + the custom DaisyUI `chess` light
-  theme.
+- `src/app/globals.css` — Tailwind v4 imports + the custom DaisyUI theme theme.
 - `public/` — `favicon.ico`, `favicon.svg`, `logo.*`, `og.png`, `robots.txt`,
-  `sitemap.xml`, `humans.txt`, served under `/chess/` in production.
+  `sitemap.xml`, `humans.txt`, served under `/open.swiss.manager/` in
+  production.
 
 ## Commands
 
@@ -31,16 +32,16 @@ pnpm run lint
 
 - Keep `output: "export"` in `next.config.ts` — the site must build to static
   HTML in `out/`; no server features or API routes.
-- `basePath`/`assetPrefix` are `/chess` in production builds; `next/link` and
-  metadata get it automatically, raw `<img src>` paths must include it (see the
-  `LOGO` constant in `layout.tsx`).
+- `basePath`/`assetPrefix` are `/open.swiss.manager` in production builds;
+  `next/link` and metadata get it automatically, raw `<img src>` paths must
+  include it (see the `LOGO` constant in `layout.tsx`).
 - Themes are `chess-light`/`chess-dark` (dark default) via `data-theme` on
   `<html>`; accent colours differ per repo.
 - Fonts: Inter via `next/font`; mono stack for terminal/code only.
 - Design follows the "AI unslop" rules: no filler badges, monospace only for
   code/commands, real CLI output in demos.
-- Terminal output in demos must reflect real `chess` output — regenerate it from
-  an actual run if the CLI output format changes.
+- Terminal output in demos must reflect real `swiss-manager` output — regenerate
+  it from an actual run if the CLI output format changes.
 
 ## Validation
 

@@ -1,52 +1,54 @@
-# AGENTS.md — chess
+# AGENTS.md — open.swiss.manager
 
-Chess engine and tooling in a Rust Cargo workspace: a chess engine CLI with
-UCI + MCP support, a UCI match arena, PGN/database tooling for Chess.com and
-Lichess data, an NNUE weight trainer, plus a Tauri tournament-manager desktop
-app and a Next.js landing site.
+OpenSwissManager — a Swiss-system chess tournament manager (like
+swiss-manager.at) in a Rust Cargo workspace plus a Tauri desktop app and a
+Next.js landing site.
 
 ## Structure
 
-- `crates/core` (`chess-core`) — Board, pieces, move generation, rules, FEN
-- `crates/engine` (`chess-engine`) — Negamax search with alpha-beta pruning
-- `crates/cli` (`chess-cli`) — `chess` binary: board/moves/play/uci/mcp/bench
-- `crates/arena` (`arena`) — UCI match arena vs other engines (e.g. Stockfish)
-- `crates/games` (`games`) — Chess.com/Lichess PGN + SQLite tooling; bins
-  `games`, `download-pgn`, `parse-pgn`, `fetch-titled`, `fetch-titled-details`
-- `crates/nnue-train` (`nnue-train`) — NNUE trainer → `nnue_weights.bin`
-  (repo root)
-- `packages/desktop` (`chess-desktop`) — Tauri 2 tournament manager: Next.js 16
-  static export + sql.js, `src-tauri/` Rust shell (own AGENTS.md)
-- `packages/landing` (`chess-landing`) — Next.js 16 static-export site + docs
-  → GitHub Pages (own AGENTS.md)
-- Key files: `crates/core/src/{position,move_gen,perft,rules}.rs`,
-  `crates/engine/src/lib.rs`, `crates/cli/src/main.rs`,
-  `crates/nnue-train/src/nnue.rs`
+- `crates/swiss-core` (`swiss-core`) — pairing engine: Dutch-style Swiss pairing
+  (adjacent score-group, rematch avoidance, color balancing), round-robin
+  circle method, tiebreaks (Buchholz, Sonneborn-Berger, average, progress),
+  SQLite persistence via `rusqlite`
+- `crates/swiss-cli` (`swiss-cli`) — `swiss-manager` binary: tournament/player/
+  pair/result/standings/export commands
+- `packages/desktop` (`swiss-manager-desktop`) — Tauri 2 + Next.js 16 static
+  export; SQLite via `tauri-plugin-sql` (IndexedDB fallback in browser dev);
+  `src-tauri/` Rust shell builds separately (own AGENTS.md)
+- `packages/landing` (`swiss-manager-landing`) — Next.js 16 static-export site
+  → GitHub Pages at `https://hieudoanm.github.io/open.swiss.manager/`
+  (`basePath: "/open.swiss.manager"`)
+- `scripts/` — `install.sh` (prebuilt release) / `install-local.sh` (local build)
 
 ## Commands
 
 ```bash
-cargo build              # all crates
-cargo build --release
-cargo test               # all tests
-cargo run -p chess-cli -- <subcommand>
-cargo bench / chess bench # perft benchmark (depths 1-5; 1-3 match published)
+cargo build && cargo test                 # Rust workspace
+cargo run -p swiss-cli -- --help          # CLI
+cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings
+cd packages/desktop && pnpm typecheck && pnpm build && pnpm tauri:build
+cd packages/landing && pnpm lint && pnpm typecheck && pnpm build
 ```
-
-JS side (pnpm workspace, not part of the Cargo workspace — `packages/*` each
-have their own AGENTS.md): `pnpm install`, `pnpm --filter chess-desktop dev`,
-`pnpm --filter chess-landing build`.
 
 ## Conventions
 
 - Rust 2021 edition; workspace members live in `crates/`.
 - `packages/desktop/src-tauri` is excluded from the workspace and builds
   separately.
-- The engine speaks UCI: `uci`, `isready`, `ucinewgame`, `position`,
-  `go [depth N]`, `stop`, `quit` → `bestmove`.
-- `chess bench` perft depths 1-3 must match published values (20, 400, 8902).
+- CLI data lives in a SQLite file (`--db`, default `swiss-manager.db`).
+- Desktop talks to SQLite through `tauri-plugin-sql` from `src/lib/db.ts`;
+  the exported `db` API is the only persistence surface — keep it stable.
+- Landing: `output: "export"` must stay; `basePath`/`assetPrefix` are
+  `/open.swiss.manager` in production.
+- Release assets: `cli-swiss-manager-<target-triple>[.exe]` and
+  `desktop-swiss-manager-<target-triple>.<ext>`.
 
 ## Validation
 
-- `cargo test` plus `cargo run -p chess-cli -- bench` for engine changes.
-- Update landing demo output when CLI output format changes.
+- `cargo fmt`/`clippy -D warnings`/`test` clean; `pnpm typecheck`/`lint`/`build`
+  per package.
+
+## Known limits
+
+- `swiss-core` pairing is a Dutch-system approximation — no floaters or
+  full FIDE color-entropy minimization (`shortcut:` in `pairing.rs`).

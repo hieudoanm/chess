@@ -1,17 +1,18 @@
 import '@/styles/globals.css';
 import type { Metadata, Viewport } from 'next';
+import { Inter } from 'next/font/google';
 import { FC } from 'react';
 import { Providers } from './providers';
 import { Header } from '@/components/organisms/Header';
 
 export const metadata: Metadata = {
-  title: 'Chess - Tournament Manager',
+  title: 'OpenSwissManager',
   description: 'Create and manage tournaments across multiple formats',
-  metadataBase: new URL('https://hieudoanm.github.io/chess/'),
+  metadataBase: new URL('https://hieudoanm.github.io/open.swiss.manager/'),
   openGraph: {
     type: 'website',
-    siteName: 'Chess',
-    url: 'https://hieudoanm.github.io/chess/',
+    siteName: 'OpenSwissManager',
+    url: 'https://hieudoanm.github.io/open.swiss.manager/',
     title: 'Run a tournament',
     description:
       'Create and manage tournaments across multiple formats, from participants to standings and brackets.',
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
         url: '/og/og.png',
         width: 1200,
         height: 630,
-        alt: 'Chess — Run a tournament',
+        alt: 'OpenSwissManager — Run a tournament',
       },
     ],
   },
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Chess',
+    title: 'OpenSwissManager',
   },
 };
 
@@ -45,9 +46,15 @@ export const viewport: Viewport = {
   maximumScale: 1,
 };
 
+const inter = Inter({ subsets: ['latin'] });
+
 const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => (
-  <html lang="en" data-theme="chess-light">
-    <body className="bg-base-100 text-base-content h-screen overflow-y-auto font-mono">
+  <html
+    lang="en"
+    data-theme="chess-dark"
+    className={inter.className}
+    suppressHydrationWarning>
+    <body className="bg-base-100 text-base-content h-screen overflow-y-auto">
       <Header />
       <Providers>{children}</Providers>
     </body>

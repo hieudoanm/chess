@@ -13,7 +13,7 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chess',
+      name: 'swiss-manager',
       use: { ...devices['Desktop Chrome'] },
     },
   ],

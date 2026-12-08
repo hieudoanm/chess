@@ -1,35 +1,46 @@
 # Quickstart
 
-## View the starting position
+## Create a tournament
 
 ```bash
-chess board
+swiss-manager new MyOpen --rounds 7
 ```
 
-Prints the FEN of the standard initial position.
-
-## List legal moves
+## Add players
 
 ```bash
-chess moves
+swiss-manager add 1 "Hikaru" --title GM --rating 2800
+swiss-manager add 1 "Giri" --title GM --rating 2760
 ```
 
-Lists the legal moves from the starting position.
-
-## Play against the engine
+## Pair a round
 
 ```bash
-chess play --depth 3
+swiss-manager pair 1
 ```
 
-Interactive play; `--depth` controls the search depth per move.
+Prints the pairings for the next round and stores them.
 
-## Benchmark
+## Record results
 
 ```bash
-chess bench
+swiss-manager result 1 1 "Hikaru" "Giri" 1
 ```
 
-Runs a perft benchmark over depths 1–5 and reports nodes per second. Depths
-1–3 match published perft values (20, 400, 8902), which makes it a quick
-correctness check after changes.
+Score is from White's perspective: `1`, `0.5`, or `0`.
+
+## Standings
+
+```bash
+swiss-manager standings 1
+```
+
+Points plus Buchholz, Sonneborn-Berger, and average tiebreaks.
+
+## Export
+
+```bash
+swiss-manager export 1
+```
+
+JSON dump of the tournament, players, standings, and games.

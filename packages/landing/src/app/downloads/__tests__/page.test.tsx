@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import Downloads, { metadata } from '../page';
 
 const html = renderToStaticMarkup(<Downloads />);
-const RELEASES = 'https://github.com/hieudoanm/chess/releases/latest/download';
+const RELEASES =
+  'https://github.com/hieudoanm/open.swiss.manager/releases/latest/download';
 
 describe('downloads page', () => {
   it('exports downloads metadata', () => {
@@ -13,7 +14,7 @@ describe('downloads page', () => {
 
   it('renders the intro with a link to the latest release', () => {
     expect(html).toContain(
-      'https://github.com/hieudoanm/chess/releases/latest'
+      'https://github.com/hieudoanm/open.swiss.manager/releases/latest'
     );
     expect(html).toContain('latest release');
   });
@@ -30,34 +31,42 @@ describe('downloads page', () => {
   });
 
   it('links every release asset', () => {
-    expect(html).toContain(`${RELEASES}/cli-chess-aarch64-apple-darwin`);
-    expect(html).toContain(`${RELEASES}/cli-chess-x86_64-apple-darwin`);
-    expect(html).toContain(`${RELEASES}/cli-chess-x86_64-pc-windows-msvc.exe`);
-    expect(html).toContain(`${RELEASES}/cli-chess-x86_64-unknown-linux-gnu`);
     expect(html).toContain(
-      `${RELEASES}/desktop-chess-aarch64-apple-darwin.app.zip`
+      `${RELEASES}/cli-swiss-manager-aarch64-apple-darwin`
+    );
+    expect(html).toContain(`${RELEASES}/cli-swiss-manager-x86_64-apple-darwin`);
+    expect(html).toContain(
+      `${RELEASES}/cli-swiss-manager-x86_64-pc-windows-msvc.exe`
     );
     expect(html).toContain(
-      `${RELEASES}/desktop-chess-aarch64-apple-darwin.dmg`
+      `${RELEASES}/cli-swiss-manager-x86_64-unknown-linux-gnu`
     );
     expect(html).toContain(
-      `${RELEASES}/desktop-chess-x86_64-apple-darwin.app.zip`
-    );
-    expect(html).toContain(`${RELEASES}/desktop-chess-x86_64-apple-darwin.dmg`);
-    expect(html).toContain(
-      `${RELEASES}/desktop-chess-x86_64-pc-windows-msvc-setup.exe`
+      `${RELEASES}/desktop-swiss-manager-aarch64-apple-darwin.app.zip`
     );
     expect(html).toContain(
-      `${RELEASES}/desktop-chess-x86_64-pc-windows-msvc.msi`
+      `${RELEASES}/desktop-swiss-manager-aarch64-apple-darwin.dmg`
     );
     expect(html).toContain(
-      `${RELEASES}/desktop-chess-x86_64-unknown-linux-gnu.AppImage`
+      `${RELEASES}/desktop-swiss-manager-x86_64-apple-darwin.app.zip`
     );
     expect(html).toContain(
-      `${RELEASES}/desktop-chess-x86_64-unknown-linux-gnu.deb`
+      `${RELEASES}/desktop-swiss-manager-x86_64-apple-darwin.dmg`
     );
     expect(html).toContain(
-      `${RELEASES}/desktop-chess-x86_64-unknown-linux-gnu.rpm`
+      `${RELEASES}/desktop-swiss-manager-x86_64-pc-windows-msvc-setup.exe`
+    );
+    expect(html).toContain(
+      `${RELEASES}/desktop-swiss-manager-x86_64-pc-windows-msvc.msi`
+    );
+    expect(html).toContain(
+      `${RELEASES}/desktop-swiss-manager-x86_64-unknown-linux-gnu.AppImage`
+    );
+    expect(html).toContain(
+      `${RELEASES}/desktop-swiss-manager-x86_64-unknown-linux-gnu.deb`
+    );
+    expect(html).toContain(
+      `${RELEASES}/desktop-swiss-manager-x86_64-unknown-linux-gnu.rpm`
     );
   });
 

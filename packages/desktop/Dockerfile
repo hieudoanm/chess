@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1
 
 # =============================================================================
-# chess - Tournaments - Tournaments Manager
+# swiss-manager - Tournaments - Tournaments Manager
 #
 # The web build is a Next.js static export (`output: 'export'`, produced into
 # `out/`). It has no Node server, so the production image simply serves the
 # export with an unprivileged nginx. Build from the package directory:
 #
-#   docker build -t chess .
-#   docker run --rm -p 8080:8080 chess
+#   docker build -t swiss-manager .
+#   docker run --rm -p 8080:8080 swiss-manager
 #
 # Multi-stage: base (node) -> deps (install) -> builder (static export) ->
 # runner (unprivileged nginx).
@@ -45,7 +45,7 @@ RUN pnpm build
 FROM nginxinc/nginx-unprivileged:${NGINX_VERSION}-alpine
 LABEL org.opencontainers.image.title="chess"
 LABEL org.opencontainers.image.description="Tournaments - Tournaments Manager"
-LABEL org.opencontainers.image.source="https://github.com/hieudoanm/chess"
+LABEL org.opencontainers.image.source="https://github.com/hieudoanm/open.swiss.manager"
 COPY --from=builder /app/out/ /usr/share/nginx/html/
 EXPOSE 8080
 HEALTHCHECK CMD wget -q -O - http://127.0.0.1:8080/ >/dev/null || exit 1

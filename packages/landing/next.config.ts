@@ -13,9 +13,9 @@ const nextConfig: NextConfig = {
 
   output: 'export',
   trailingSlash: true,
-  // GitHub Pages project site lives under /chess/
-  basePath: NODE_ENV === 'production' ? '/chess' : '',
-  assetPrefix: NODE_ENV === 'production' ? '/chess' : '',
+  // GitHub Pages project site lives under /open.swiss.manager/
+  basePath: NODE_ENV === 'production' ? '/open.swiss.manager' : '',
+  assetPrefix: NODE_ENV === 'production' ? '/open.swiss.manager' : '',
   images: { unoptimized: true },
 };
 

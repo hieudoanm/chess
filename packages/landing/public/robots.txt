@@ -30,4 +30,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://hieudoanm.github.io/chess/sitemap.xml
+Sitemap: https://hieudoanm.github.io/open.swiss.manager/sitemap.xml

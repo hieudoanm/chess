@@ -9,14 +9,14 @@ const NAV_LINKS = [
   { href: '/version', label: 'Version' },
 ] as const;
 
-const APP_NAME: string = 'Chess';
+const APP_NAME: string = 'OpenSwissManager';
 const THEME_KEY: string = 'chess-theme';
 const THEME_DARK: string = 'chess-dark';
 const THEME_LIGHT: string = 'chess-light';
 
 const getInitialTheme = (): string => {
-  if (typeof window === 'undefined') return THEME_LIGHT;
-  return localStorage.getItem(THEME_KEY) || THEME_LIGHT;
+  if (typeof window === 'undefined') return THEME_DARK;
+  return localStorage.getItem(THEME_KEY) || THEME_DARK;
 };
 
 export const Header: FC = () => {

@@ -15,7 +15,7 @@
   <!-- Header -->
   <g font-family="Arial, Helvetica, sans-serif" fill="#e6e8ed">
     <text x="72" y="76" font-size="17" font-weight="700" letter-spacing="3">CHESS</text>
-    <text x="1008" y="76" text-anchor="end" font-size="12" letter-spacing="2" fill="#e6e8ed">github.com/hieudoanm/chess</text>
+    <text x="1008" y="76" text-anchor="end" font-size="12" letter-spacing="2" fill="#e6e8ed">github.com/hieudoanm/open.swiss.manager</text>
   </g>
   <path d="M72 100H1008" stroke="#e6e8ed" stroke-opacity=".18"/>
 
@@ -32,6 +32,6 @@
   <path d="M72 940H1008" stroke="#e6e8ed" stroke-opacity=".18"/>
   <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#e6e8ed" letter-spacing="1.5">
     <text x="72" y="978">@hieudoanm</text>
-    <text x="1008" y="978" text-anchor="end">hieudoanm.github.io/chess/</text>
+    <text x="1008" y="978" text-anchor="end">hieudoanm.github.io/open.swiss.manager/</text>
   </g>
 </svg>

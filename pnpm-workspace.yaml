@@ -1,5 +1,6 @@
 packages:
   - 'packages/**'
+  - 'crates/swiss-wasm'
 
 allowBuilds:
   '@parcel/watcher': true

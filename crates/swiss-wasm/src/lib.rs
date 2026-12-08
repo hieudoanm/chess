@@ -1,0 +1,86 @@
+use swiss_core::pairing;
+use swiss_core::tiebreak;
+use swiss_core::types::{Standing, TournamentPlayer};
+use wasm_bindgen::prelude::*;
+
+/// Deserialize players and recompute points from their game history —
+/// `points` in the input is ignored (games are the source of truth).
+fn load_players(json: &str) -> Result<Vec<TournamentPlayer>, JsValue> {
+    let mut players: Vec<TournamentPlayer> =
+        serde_json::from_str(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    for p in &mut players {
+        p.points = p.games.iter().map(|g| g.points).sum();
+    }
+    Ok(players)
+}
+
+fn standings_of(players: &[TournamentPlayer]) -> Vec<Standing> {
+    let out: Vec<Standing> = players
+        .iter()
+        .map(|p| Standing {
+            player: p.player.clone(),
+            points: p.points,
+            buchholz: tiebreak::buchholz(p, players),
+            sonneborn_berger: tiebreak::sonneborn_berger(p, players),
+            average: tiebreak::average(p, players),
+            progress: tiebreak::progress(p),
+            rank: 0,
+        })
+        .collect();
+    let keys: Vec<_> = out
+        .iter()
+        .map(|s| {
+            (
+                s.points,
+                s.buchholz,
+                s.sonneborn_berger,
+                s.average,
+                s.progress,
+                s.player.rating.unwrap_or(0),
+            )
+        })
+        .collect();
+    let mut idx: Vec<usize> = (0..out.len()).collect();
+    idx.sort_by(|&a, &b| {
+        keys[b]
+            .partial_cmp(&keys[a])
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    idx.iter()
+        .enumerate()
+        .map(|(rank, &i)| {
+            let mut s = out[i].clone();
+            s.rank = rank + 1;
+            s
+        })
+        .collect()
+}
+
+fn to_json<T: serde::Serialize>(v: &T) -> Result<String, JsValue> {
+    serde_json::to_string(v).map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
+/// Pair the next Swiss round.
+/// Input: JSON array of TournamentPlayer { player, points, games }.
+/// Output: JSON array of Pairing { round, white_id, black_id, bye }.
+#[wasm_bindgen]
+pub fn pair_round_json(players_json: &str, round: u32) -> Result<String, JsValue> {
+    let players = load_players(players_json)?;
+    to_json(&pairing::pair_round(&players, round))
+}
+
+/// Full round-robin schedule (circle method).
+/// Output: JSON array of Pairing for rounds 1..=rounds.
+#[wasm_bindgen]
+pub fn round_robin_json(players_json: &str, rounds: u32) -> Result<String, JsValue> {
+    let players = load_players(players_json)?;
+    to_json(&pairing::round_robin(&players, rounds))
+}
+
+/// Standings with Buchholz / Sonneborn-Berger / average / progress tiebreaks.
+/// Output: JSON array of Standing sorted by rank.
+#[wasm_bindgen]
+pub fn standings_json(players_json: &str) -> Result<String, JsValue> {
+    let players = load_players(players_json)?;
+    to_json(&standings_of(&players))
+}

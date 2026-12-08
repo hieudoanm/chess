@@ -1,4 +1,0 @@
-[package]
-name = "arena"
-version.workspace = true
-edition.workspace = true

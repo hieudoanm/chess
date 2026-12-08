@@ -117,8 +117,8 @@ export const ExportModal = ({
         : exportToCSV({ tournaments, participants, matches, standings });
 
       const name = tournamentId
-        ? `chess-${tournamentId}.csv`
-        : 'chess-export.csv';
+        ? `swiss-manager-${tournamentId}.csv`
+        : 'swiss-manager-export.csv';
       downloadFile(csv, name, 'text/csv');
       setStatus('idle');
       setStatusMessage('');
@@ -140,8 +140,8 @@ export const ExportModal = ({
         groups: data.groups,
       });
       const name = tournamentId
-        ? `chess-${tournamentId}-backup.json`
-        : 'chess-backup.json';
+        ? `swiss-manager-${tournamentId}-backup.json`
+        : 'swiss-manager-backup.json';
       downloadFile(json, name, 'application/json');
       setStatus('idle');
       setStatusMessage('');
@@ -158,8 +158,8 @@ export const ExportModal = ({
     try {
       const blob = await exportToSQLite(tournaments, participants, matches);
       const name = tournamentId
-        ? `chess-${tournamentId}.db`
-        : 'chess-export.db';
+        ? `swiss-manager-${tournamentId}.db`
+        : 'swiss-manager-export.db';
       downloadFile(blob, name, 'application/x-sqlite3');
       setStatus('idle');
       setStatusMessage('');
