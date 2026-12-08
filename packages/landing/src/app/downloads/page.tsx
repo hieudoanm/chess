@@ -77,23 +77,7 @@ const CLI: DownloadCell[] = [
   },
 ];
 
-const DESKTOP: DownloadCell[] = [
-  {
-    name: 'macOS (Silicon)',
-    icon: PiAppleLogo,
-    desc: 'Apple Silicon Macs — M1 and later.',
-    guide: '/docs/guides/how-to-install-desktop-macos-silicon/',
-    assets: [
-      {
-        label: '.dmg',
-        href: `${RELEASES}/desktop-chess-aarch64-apple-darwin.dmg`,
-      },
-      {
-        label: '.app.zip',
-        href: `${RELEASES}/desktop-chess-aarch64-apple-darwin.app.zip`,
-      },
-    ],
-  },
+const DESKTOP_X64: DownloadCell[] = [
   {
     name: 'macOS (Intel)',
     icon: PiAppleLogo,
@@ -148,6 +132,61 @@ const DESKTOP: DownloadCell[] = [
   },
 ];
 
+const DESKTOP_ARM: DownloadCell[] = [
+  {
+    name: 'macOS (Apple Silicon)',
+    icon: PiAppleLogo,
+    desc: 'Apple Silicon Macs — M1 and later.',
+    guide: '/docs/guides/how-to-install-desktop-macos-silicon/',
+    assets: [
+      {
+        label: '.dmg',
+        href: `${RELEASES}/desktop-chess-aarch64-apple-darwin.dmg`,
+      },
+      {
+        label: '.app.zip',
+        href: `${RELEASES}/desktop-chess-aarch64-apple-darwin.app.zip`,
+      },
+    ],
+  },
+  {
+    name: 'Linux (ARM64)',
+    icon: PiLinuxLogo,
+    desc: 'ARM64 GNU/Linux distributions.',
+    guide: '/docs/guides/how-to-install-desktop-linux/',
+    assets: [
+      {
+        label: '.deb',
+        href: `${RELEASES}/desktop-chess-aarch64-unknown-linux-gnu.deb`,
+      },
+      {
+        label: '.rpm',
+        href: `${RELEASES}/desktop-chess-aarch64-unknown-linux-gnu.rpm`,
+      },
+      {
+        label: '.AppImage',
+        href: `${RELEASES}/desktop-chess-aarch64-unknown-linux-gnu.AppImage`,
+      },
+    ],
+  },
+  {
+    name: 'Windows (ARM64)',
+    icon: PiWindowsLogo,
+    desc: 'Windows 11 on ARM.',
+    guide: '/docs/guides/how-to-install-desktop-windows/',
+    assets: [
+      {
+        label: '.msi',
+        href: `${RELEASES}/desktop-chess-aarch64-pc-windows-msvc.msi`,
+      },
+      {
+        label: 'setup .exe',
+        href: `${RELEASES}/desktop-chess-aarch64-pc-windows-msvc-setup.exe`,
+      },
+    ],
+  },
+];
+
 const MODELS: DownloadCell[] = [];
 
 const Downloads: FC = () => (
@@ -159,8 +198,8 @@ const Downloads: FC = () => (
       { icon: PiTerminal, title: 'CLI', cells: CLI, dropdown: true },
       {
         icon: PiDownloadSimple,
-        title: 'Desktop',
-        cells: DESKTOP,
+        title: 'Desktop (x86_64)',
+        cells: DESKTOP_X64,
         dropdown: true,
         note: (
           <>
@@ -188,6 +227,12 @@ const Downloads: FC = () => (
             </p>
           </>
         ),
+      },
+      {
+        icon: PiDownloadSimple,
+        title: 'Desktop (ARM)',
+        cells: DESKTOP_ARM,
+        dropdown: true,
       },
       ...(MODELS.length > 0
         ? [{ icon: PiBrain, title: 'Models', cells: MODELS }]

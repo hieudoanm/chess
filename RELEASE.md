@@ -15,6 +15,9 @@ MCP server exposing engine operations.
 | Windows x86_64      | `cli-chess-x86_64-pc-windows-msvc.exe`  |
 | Windows ARM64       | `cli-chess-aarch64-pc-windows-msvc.exe` |
 
+Desktop bundles (Tauri) are published per target as
+`desktop-chess-<target-triple>.{dmg,app.zip,deb,rpm,AppImage,msi,-setup.exe}`.
+
 ### Quick start
 
 ```sh

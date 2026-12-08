@@ -84,8 +84,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  desktop-quality:
-    name: Desktop - Quality
+  desktop-tauri-quality:
+    name: Desktop Tauri - Quality
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -138,21 +138,23 @@ jobs:
           path: packages/desktop/playwright-report/
           if-no-files-found: ignore
 
-  desktop-build:
-    name: Desktop - Build (${{ matrix.os }})
+  desktop-tauri-build:
+    name: Desktop Tauri - Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # Release bundles are only needed for the master-branch release job;
-    # PRs are covered by the `desktop-quality` job.
+    # PRs are covered by the `desktop-tauri-quality` job.
     if: github.event_name != 'pull_request'
-    needs: desktop-quality
+    needs: desktop-tauri-quality
     strategy:
       fail-fast: false
       matrix:
         os:
           - macos-latest
-          - macos-15-intel
+          - macos-26-intel
           - ubuntu-latest
+          - ubuntu-26.04-arm
           - windows-latest
+          - windows-11-arm
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -235,10 +237,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          case "${{ matrix.os }}" in
+            ubuntu-26.04-arm) triple=aarch64-unknown-linux-gnu ;;
+            *) triple=x86_64-unknown-linux-gnu ;;
+          esac
           shopt -s nullglob
-          for f in deb/*.deb; do mv "$f" "deb/desktop-chess-x86_64-unknown-linux-gnu.deb"; done
-          for f in rpm/*.rpm; do mv "$f" "rpm/desktop-chess-x86_64-unknown-linux-gnu.rpm"; done
-          for f in appimage/*.AppImage; do mv "$f" "appimage/desktop-chess-x86_64-unknown-linux-gnu.AppImage"; done
+          for f in deb/*.deb; do mv "$f" "deb/desktop-chess-${triple}.deb"; done
+          for f in rpm/*.rpm; do mv "$f" "rpm/desktop-chess-${triple}.rpm"; done
+          for f in appimage/*.AppImage; do mv "$f" "appimage/desktop-chess-${triple}.AppImage"; done
 
       - name: Build Windows bundles
         if: runner.os == 'Windows'
@@ -251,9 +257,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          case "${{ matrix.os }}" in
+            windows-11-arm) triple=aarch64-pc-windows-msvc ;;
+            *) triple=x86_64-pc-windows-msvc ;;
+          esac
           shopt -s nullglob
-          for f in msi/*.msi; do mv "$f" "msi/desktop-chess-x86_64-pc-windows-msvc.msi"; done
-          for f in nsis/*-setup.exe; do mv "$f" "nsis/desktop-chess-x86_64-pc-windows-msvc-setup.exe"; done
+          for f in msi/*.msi; do mv "$f" "msi/desktop-chess-${triple}.msi"; done
+          for f in nsis/*-setup.exe; do mv "$f" "nsis/desktop-chess-${triple}-setup.exe"; done
 
       - name: Upload macOS artifacts
         if: runner.os == 'macOS'
@@ -291,7 +301,7 @@ jobs:
     name: Release
     needs:
       - cli-build
-      - desktop-build
+      - desktop-tauri-build
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
