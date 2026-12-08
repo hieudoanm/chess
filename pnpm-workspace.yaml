@@ -9,4 +9,4 @@ allowBuilds:
 minimumReleaseAge: 0
 
 overrides:
-  'minimatch@^3': '11.0.11'
+  'minimatch@^3': '11.0.12'
