@@ -109,6 +109,19 @@ const ParticipantsPageContent: FC = () => {
     if (p) await updateParticipant({ ...p, rating });
   };
 
+  const handleTitleChange = async (participantId: string, title: string) => {
+    const p = tournamentParticipants.find((x) => x.id === participantId);
+    if (p) await updateParticipant({ ...p, title: title || undefined });
+  };
+
+  const handleFideChange = async (
+    participantId: string,
+    fideId: number | undefined
+  ) => {
+    const p = tournamentParticipants.find((x) => x.id === participantId);
+    if (p) await updateParticipant({ ...p, fideId });
+  };
+
   const handleAutoSeedByRating = async () => {
     const sorted = [...tournamentParticipants].sort(
       (a, b) => (b.rating ?? 0) - (a.rating ?? 0)
@@ -302,6 +315,8 @@ const ParticipantsPageContent: FC = () => {
           onRemove={handleRemove}
           onSeedChange={handleSeedChange}
           onRatingChange={handleRatingChange}
+          onTitleChange={handleTitleChange}
+          onFideChange={handleFideChange}
           onSelect={setSelectedParticipant}
         />
 

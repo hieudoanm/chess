@@ -65,6 +65,12 @@ jest.mock('@/providers/DataProvider', () => ({
   useData: () => mockData,
 }));
 
+jest.mock('@/lib/schedule', () => ({
+  syncSchedule: jest.fn(async () => ({ created: 0, updated: 0 })),
+  resolvePendingMatches: jest.fn(async () => 0),
+  tournamentStandings: jest.fn(async () => []),
+}));
+
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
   useSearchParams: () => ({
@@ -191,9 +197,10 @@ describe('MatchDetailPage', () => {
         })
       )
     );
-    expect(mockData.updateMatch).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'm2', participant1Id: 'p1' })
-    );
+    const { syncSchedule, resolvePendingMatches } =
+      jest.requireMock('@/lib/schedule');
+    await waitFor(() => expect(resolvePendingMatches).toHaveBeenCalled());
+    expect(syncSchedule).toHaveBeenCalled();
   });
 
   it('clears sets when saving without set rows', async () => {
@@ -318,10 +325,7 @@ describe('MatchDetailPage', () => {
     fireEvent.change(inputs[1], { target: { value: '1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() =>
-      expect(mockData.updateMatch).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'm2', participant1Id: 'p1' })
-      )
-    );
+    const { syncSchedule } = jest.requireMock('@/lib/schedule');
+    await waitFor(() => expect(syncSchedule).toHaveBeenCalled());
   });
 });

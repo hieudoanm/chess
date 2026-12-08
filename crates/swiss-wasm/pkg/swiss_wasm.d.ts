@@ -9,14 +9,43 @@
 export function pair_round_json(players_json: string, round: number): string;
 
 /**
+ * Resolve one slot to a player index (into the `players` array) or null
+ * while its feeders are incomplete. `slot_json` is a Slot object as
+ * produced by `schedule_json`; `format`/`players_json`/`opts_json` must
+ * match the schedule the slot came from.
+ */
+export function resolve_slot_json(
+  slot_json: string,
+  format: string,
+  players_json: string,
+  opts_json: string
+): string;
+
+/**
  * Full round-robin schedule (circle method).
  * Output: JSON array of Pairing for rounds 1..=rounds.
  */
 export function round_robin_json(players_json: string, rounds: number): string;
 
 /**
- * Standings with Buchholz / Sonneborn-Berger / average / progress tiebreaks.
- * Output: JSON array of Standing sorted by rank.
+ * Full planned schedule for any format.
+ * `format`: swiss | round_robin | single_elimination | double_elimination |
+ * group_stage | league. `opts_json`: ScheduleOpts { rounds, groups,
+ * third_place, legs, current_round }.
+ * Output: Schedule { rounds: [{round, bracket?, pairs: [{white, black?,
+ * bye, third_place?, group?}]}], groups: [{name, members}] } where slots
+ * are {kind:"player",index} | {kind:"winner",round,index} |
+ * {kind:"loser",round,index} | {kind:"group_top",group,rank}.
+ */
+export function schedule_json(
+  format: string,
+  players_json: string,
+  opts_json: string
+): string;
+
+/**
+ * Standings with Buchholz / Sonneborn-Berger / average / progress tiebreaks
+ * plus played/won/drawn/lost. Output: JSON array of Standing sorted by rank.
  */
 export function standings_json(players_json: string): string;
 
@@ -30,10 +59,28 @@ export interface InitOutput {
     b: number,
     c: number
   ) => [number, number, number, number];
+  readonly resolve_slot_json: (
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    e: number,
+    f: number,
+    g: number,
+    h: number
+  ) => [number, number, number, number];
   readonly round_robin_json: (
     a: number,
     b: number,
     c: number
+  ) => [number, number, number, number];
+  readonly schedule_json: (
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    e: number,
+    f: number
   ) => [number, number, number, number];
   readonly standings_json: (
     a: number,

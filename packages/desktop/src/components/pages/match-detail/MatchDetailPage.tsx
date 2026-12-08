@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useData } from '@/providers/DataProvider';
 import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
-import { advanceBracketWinners } from '@/lib/formats';
+import { resolvePendingMatches, syncSchedule } from '@/lib/schedule';
 import { getAggregateScores, resolveMatchResult } from '@/lib/match-rules';
 import type { Match, MatchSet } from '@/types';
 import { MatchParticipants } from './MatchParticipants';
@@ -30,7 +30,8 @@ const MatchDetailPageContent: FC = () => {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
 
-  const { tournaments, participants, matches, groups, updateMatch } = useData();
+  const { tournaments, participants, matches, groups, updateMatch, refresh } =
+    useData();
 
   const match = useMemo(() => matches.find((m) => m.id === id), [matches, id]);
 
@@ -86,34 +87,27 @@ const MatchDetailPageContent: FC = () => {
     const updatedMatch: Match = { ...match, ...patch };
     await updateMatch(updatedMatch);
 
+    if (!tournament) return;
     const merged = matches.map((m) =>
       m.id === updatedMatch.id ? updatedMatch : m
     );
     const scoped = merged.filter((m) => m.tournamentId === match.tournamentId);
-    const isGroupStage = tournament?.format === 'group-stage';
-    const advanced = advanceBracketWinners(scoped, {
-      groups: isGroupStage
-        ? groups.filter((g) => g.tournamentId === match.tournamentId)
-        : undefined,
-      participants: isGroupStage
-        ? participants.filter((p) => p.tournamentId === match.tournamentId)
-        : undefined,
-      scoringRule: tournament?.scoringRule,
-      tiebreakers: tournament?.tiebreakers,
-      bestOf: tournament?.bestOf,
-    });
-
-    for (const next of advanced) {
-      const original = scoped.find((m) => m.id === next.id);
-      if (
-        next.id !== updatedMatch.id &&
-        original &&
-        (next.participant1Id !== original.participant1Id ||
-          next.participant2Id !== original.participant2Id)
-      ) {
-        await updateMatch(next);
-      }
-    }
+    const scopedParticipants = participants.filter(
+      (p) => p.tournamentId === match.tournamentId
+    );
+    const scopedGroups = groups.filter(
+      (g) => g.tournamentId === match.tournamentId
+    );
+    // fill pending bracket slots, then regenerate (swiss emits the next
+    // round once the current one is complete)
+    await resolvePendingMatches(
+      tournament,
+      scopedParticipants,
+      scoped,
+      scopedGroups
+    );
+    await syncSchedule(tournament, scopedParticipants, scoped, scopedGroups);
+    await refresh();
   };
 
   const buildSetsPatch = (): MatchPatch => {

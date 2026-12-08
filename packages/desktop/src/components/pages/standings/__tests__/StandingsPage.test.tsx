@@ -110,9 +110,9 @@ describe('StandingsPage', () => {
     expect(screen.getByText('Tournament not found')).toBeInTheDocument();
   });
 
-  it('renders standings with medal positions and names', () => {
+  it('renders standings with medal positions and names', async () => {
     render(<StandingsPage />);
-    expect(screen.getByText('Team a')).toBeInTheDocument();
+    expect((await screen.findAllByText('Team a')).length).toBeGreaterThan(0);
     expect(screen.getByText('🥇')).toBeInTheDocument();
     expect(screen.getByText('🥈')).toBeInTheDocument();
     expect(screen.getByText('🥉')).toBeInTheDocument();

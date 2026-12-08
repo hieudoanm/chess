@@ -36,6 +36,87 @@ export function pair_round_json(players_json, round) {
 }
 
 /**
+ * Resolve one slot to a player index (into the `players` array) or null
+ * while its feeders are incomplete. `slot_json` is a Slot object as
+ * produced by `schedule_json`; `format`/`players_json`/`opts_json` must
+ * match the schedule the slot came from.
+ * @param {string} slot_json
+ * @param {string} format
+ * @param {string} players_json
+ * @param {string} opts_json
+ * @returns {string}
+ */
+export function resolve_slot_json(slot_json, format, players_json, opts_json) {
+  let deferred6_0;
+  let deferred6_1;
+  try {
+    let ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3;
+    try {
+      ptr0 = passStringToWasm0(
+        slot_json,
+        wasm.__wbindgen_malloc,
+        wasm.__wbindgen_realloc
+      );
+      len0 = WASM_VECTOR_LEN;
+      ptr1 = passStringToWasm0(
+        format,
+        wasm.__wbindgen_malloc,
+        wasm.__wbindgen_realloc
+      );
+      len1 = WASM_VECTOR_LEN;
+      ptr2 = passStringToWasm0(
+        players_json,
+        wasm.__wbindgen_malloc,
+        wasm.__wbindgen_realloc
+      );
+      len2 = WASM_VECTOR_LEN;
+      ptr3 = passStringToWasm0(
+        opts_json,
+        wasm.__wbindgen_malloc,
+        wasm.__wbindgen_realloc
+      );
+      len3 = WASM_VECTOR_LEN;
+    } catch (e) {
+      if (ptr3) {
+        wasm.__wbindgen_free(ptr3, len3 * 1, 1);
+      }
+      if (ptr2) {
+        wasm.__wbindgen_free(ptr2, len2 * 1, 1);
+      }
+      if (ptr1) {
+        wasm.__wbindgen_free(ptr1, len1 * 1, 1);
+      }
+      if (ptr0) {
+        wasm.__wbindgen_free(ptr0, len0 * 1, 1);
+      }
+      throw e;
+    }
+    const ret = wasm.resolve_slot_json(
+      ptr0,
+      len0,
+      ptr1,
+      len1,
+      ptr2,
+      len2,
+      ptr3,
+      len3
+    );
+    var ptr5 = ret[0];
+    var len5 = ret[1];
+    if (ret[3]) {
+      ptr5 = 0;
+      len5 = 0;
+      throw takeFromExternrefTable0(ret[2]);
+    }
+    deferred6_0 = ptr5;
+    deferred6_1 = len5;
+    return getStringFromWasm0(ptr5, len5);
+  } finally {
+    wasm.__wbindgen_free(deferred6_0, deferred6_1, 1);
+  }
+}
+
+/**
  * Full round-robin schedule (circle method).
  * Output: JSON array of Pairing for rounds 1..=rounds.
  * @param {string} players_json
@@ -70,8 +151,74 @@ export function round_robin_json(players_json, rounds) {
 }
 
 /**
- * Standings with Buchholz / Sonneborn-Berger / average / progress tiebreaks.
- * Output: JSON array of Standing sorted by rank.
+ * Full planned schedule for any format.
+ * `format`: swiss | round_robin | single_elimination | double_elimination |
+ * group_stage | league. `opts_json`: ScheduleOpts { rounds, groups,
+ * third_place, legs, current_round }.
+ * Output: Schedule { rounds: [{round, bracket?, pairs: [{white, black?,
+ * bye, third_place?, group?}]}], groups: [{name, members}] } where slots
+ * are {kind:"player",index} | {kind:"winner",round,index} |
+ * {kind:"loser",round,index} | {kind:"group_top",group,rank}.
+ * @param {string} format
+ * @param {string} players_json
+ * @param {string} opts_json
+ * @returns {string}
+ */
+export function schedule_json(format, players_json, opts_json) {
+  let deferred5_0;
+  let deferred5_1;
+  try {
+    let ptr0, len0, ptr1, len1, ptr2, len2;
+    try {
+      ptr0 = passStringToWasm0(
+        format,
+        wasm.__wbindgen_malloc,
+        wasm.__wbindgen_realloc
+      );
+      len0 = WASM_VECTOR_LEN;
+      ptr1 = passStringToWasm0(
+        players_json,
+        wasm.__wbindgen_malloc,
+        wasm.__wbindgen_realloc
+      );
+      len1 = WASM_VECTOR_LEN;
+      ptr2 = passStringToWasm0(
+        opts_json,
+        wasm.__wbindgen_malloc,
+        wasm.__wbindgen_realloc
+      );
+      len2 = WASM_VECTOR_LEN;
+    } catch (e) {
+      if (ptr2) {
+        wasm.__wbindgen_free(ptr2, len2 * 1, 1);
+      }
+      if (ptr1) {
+        wasm.__wbindgen_free(ptr1, len1 * 1, 1);
+      }
+      if (ptr0) {
+        wasm.__wbindgen_free(ptr0, len0 * 1, 1);
+      }
+      throw e;
+    }
+    const ret = wasm.schedule_json(ptr0, len0, ptr1, len1, ptr2, len2);
+    var ptr4 = ret[0];
+    var len4 = ret[1];
+    if (ret[3]) {
+      ptr4 = 0;
+      len4 = 0;
+      throw takeFromExternrefTable0(ret[2]);
+    }
+    deferred5_0 = ptr4;
+    deferred5_1 = len4;
+    return getStringFromWasm0(ptr4, len4);
+  } finally {
+    wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+  }
+}
+
+/**
+ * Standings with Buchholz / Sonneborn-Berger / average / progress tiebreaks
+ * plus played/won/drawn/lost. Output: JSON array of Standing sorted by rank.
  * @param {string} players_json
  * @returns {string}
  */

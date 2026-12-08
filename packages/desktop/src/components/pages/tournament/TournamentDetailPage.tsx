@@ -1,12 +1,12 @@
 'use client';
 
 import type { FC } from 'react';
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useData } from '@/providers/DataProvider';
-import { calculateStandings } from '@/lib/standings';
-import { generateBracket } from '@/lib/formats';
+import { syncSchedule, tournamentStandings } from '@/lib/schedule';
+import type { Standing } from '@/types';
 import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
 import { OverviewView } from './OverviewView';
 import { BracketView } from './BracketView';
@@ -33,10 +33,11 @@ const TournamentDetailPageContent: FC = () => {
     tournaments,
     participants,
     matches,
+    groups,
     updateTournament,
     deleteTournament,
-    createMatches,
     cloneTournament,
+    refresh,
   } = useData();
 
   const [activeTab, setActiveTab] = useState<Tab>('overview');
@@ -57,32 +58,36 @@ const TournamentDetailPageContent: FC = () => {
     [matches, id]
   );
 
-  const standings = useMemo(
-    () =>
-      calculateStandings(
-        tournamentMatches,
-        tournamentParticipants.map((p) => p.id),
-        tournament?.id ?? '',
-        {
-          tiebreakers: tournament?.tiebreakers,
-          scoringRule: tournament?.scoringRule,
-          bestOf: tournament?.bestOf,
-        }
-      ),
-    [tournamentMatches, tournamentParticipants, tournament]
-  );
+  const [standings, setStandings] = useState<Standing[]>([]);
+  useEffect(() => {
+    if (!tournament || tournamentParticipants.length === 0) {
+      setStandings([]);
+      return;
+    }
+    let live = true;
+    tournamentStandings(
+      tournament,
+      tournamentParticipants,
+      tournamentMatches,
+      groups
+    ).then((s) => {
+      if (live) setStandings(s);
+    });
+    return () => {
+      live = false;
+    };
+  }, [tournament, tournamentParticipants, tournamentMatches, groups]);
 
   const handleStart = async () => {
     if (!tournament) return;
-    const participantIds = tournamentParticipants.map((p) => p.id);
-    if (participantIds.length < 2) return;
-    const bracketMatches = generateBracket(
-      tournament.format,
-      tournament.id,
-      participantIds,
-      { thirdPlacePlayoff: tournament.thirdPlacePlayoff }
+    if (tournamentParticipants.length < 2) return;
+    await syncSchedule(
+      tournament,
+      tournamentParticipants,
+      tournamentMatches,
+      groups
     );
-    await createMatches(bracketMatches);
+    await refresh();
     await updateTournament({ ...tournament, status: 'in-progress' });
   };
 

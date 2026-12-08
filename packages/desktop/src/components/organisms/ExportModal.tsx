@@ -14,7 +14,8 @@ import {
   importTournamentDataFromCSV,
   readFileAsText,
 } from '@/lib/import';
-import { calculateStandings } from '@/lib/standings';
+import { tournamentStandings } from '@/lib/schedule';
+import type { Standing, Tournament } from '@/types';
 import type { TournamentFormat, TournamentStatus, MatchStatus } from '@/types';
 
 const FORMATS: TournamentFormat[] = [
@@ -84,29 +85,22 @@ export const ExportModal = ({
     ? data.matches.filter((m) => m.tournamentId === tournamentId)
     : data.matches;
 
-  const standings = tournamentId
-    ? calculateStandings(
-        matches.filter((m) => m.tournamentId === tournamentId),
-        participants
-          .filter((p) => p.tournamentId === tournamentId)
-          .map((p) => p.id),
-        tournamentId
-      )
-    : data.tournaments.flatMap((t) =>
-        calculateStandings(
-          data.matches.filter((m) => m.tournamentId === t.id),
-          data.participants
-            .filter((p) => p.tournamentId === t.id)
-            .map((p) => p.id),
-          t.id
-        )
-      );
+  const standingsFor = async (t: Tournament): Promise<Standing[]> =>
+    tournamentStandings(
+      t,
+      data.participants.filter((p) => p.tournamentId === t.id),
+      data.matches.filter((m) => m.tournamentId === t.id),
+      data.groups.filter((g) => g.tournamentId === t.id)
+    );
 
-  const handleExportCSV = useCallback(() => {
+  const handleExportCSV = useCallback(async () => {
     setStatus('exporting');
     setStatusMessage('Generating CSV…');
 
     try {
+      const standings = (
+        await Promise.all(tournaments.map(standingsFor))
+      ).flat();
       const csv = tournamentId
         ? exportTournamentToCSV(
             tournaments[0],
@@ -126,7 +120,15 @@ export const ExportModal = ({
       setStatusMessage('CSV export failed');
       setStatus('idle');
     }
-  }, [tournamentId, tournaments, participants, matches, standings]);
+  }, [
+    tournamentId,
+    tournaments,
+    participants,
+    matches,
+    data.participants,
+    data.matches,
+    data.groups,
+  ]);
 
   const handleExportJSON = useCallback(() => {
     setStatus('exporting');

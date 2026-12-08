@@ -6,8 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useData } from '@/providers/DataProvider';
 import { Navbar, NAV_ITEMS } from '@/components/organisms/Navbar';
-import { calculateStandings } from '@/data/models';
-import type { StandingSnapshot } from '@/types';
+import type { Standing, StandingSnapshot } from '@/types';
+import { tournamentStandings } from '@/lib/schedule';
 import { StandingsTable } from './StandingsTable';
 import { swissStandings, type SwissStanding } from '@/lib/swiss';
 
@@ -23,6 +23,7 @@ const StandingsPageContent: FC = () => {
     participants,
     matches,
     snapshots,
+    groups,
     createSnapshot,
     deleteSnapshot,
   } = useData();
@@ -50,18 +51,29 @@ const StandingsPageContent: FC = () => {
     [snapshots, id]
   );
 
-  const standings = useMemo(
-    () =>
-      calculateStandings(
-        tournamentMatches,
-        tournamentParticipants.map((p) => p.id)
-      ),
-    [tournamentMatches, tournamentParticipants]
-  );
+  const [standings, setStandings] = useState<Standing[]>([]);
+  useEffect(() => {
+    if (!tournament) {
+      setStandings([]);
+      return;
+    }
+    let live = true;
+    tournamentStandings(
+      tournament,
+      tournamentParticipants,
+      tournamentMatches,
+      groups
+    ).then((s) => {
+      if (live) setStandings(s);
+    });
+    return () => {
+      live = false;
+    };
+  }, [tournament, tournamentParticipants, tournamentMatches, groups]);
 
   const [swissTable, setSwissTable] = useState<SwissStanding[] | null>(null);
   useEffect(() => {
-    if (tournament?.format !== 'swiss') {
+    if (!tournament) {
       setSwissTable(null);
       return;
     }
@@ -76,7 +88,7 @@ const StandingsPageContent: FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [tournament?.format, tournamentParticipants, tournamentMatches]);
+  }, [tournament, tournamentParticipants, tournamentMatches]);
 
   const getParticipantName = (participantId: string): string =>
     tournamentParticipants.find((p) => p.id === participantId)?.name ??
@@ -185,7 +197,7 @@ const StandingsPageContent: FC = () => {
             {swissTable && swissTable.length > 0 && (
               <div className="border-base-content/10 bg-base-200 rounded-2xl border p-4">
                 <h3 className="mb-1 text-sm font-medium">
-                  Swiss tiebreaks (swiss-core/wasm)
+                  Tiebreaks (swiss-core)
                 </h3>
                 <p className="text-base-content/50 mb-3 text-xs">
                   Buchholz, Sonneborn-Berger and average-opponent tiebreaks.

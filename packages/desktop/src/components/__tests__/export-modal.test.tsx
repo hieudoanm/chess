@@ -162,10 +162,10 @@ describe('ExportModal', () => {
     expect(screen.getByText('missing')).toBeInTheDocument();
   });
 
-  it('exports all data to CSV', () => {
+  it('exports all data to CSV', async () => {
     render(<ExportModal isOpen onClose={onClose} />);
     fireEvent.click(screen.getByText('CSV Spreadsheet'));
-    expect(mockedExportToCSV).toHaveBeenCalled();
+    await waitFor(() => expect(mockedExportToCSV).toHaveBeenCalled());
     expect(mockedDownloadFile).toHaveBeenCalledWith(
       'a,b',
       'swiss-manager-export.csv',
@@ -173,10 +173,10 @@ describe('ExportModal', () => {
     );
   });
 
-  it('exports a single tournament to CSV', () => {
+  it('exports a single tournament to CSV', async () => {
     render(<ExportModal isOpen onClose={onClose} tournamentId="t1" />);
     fireEvent.click(screen.getByText('CSV Spreadsheet'));
-    expect(mockedExportTournamentToCSV).toHaveBeenCalled();
+    await waitFor(() => expect(mockedExportTournamentToCSV).toHaveBeenCalled());
     expect(mockedDownloadFile).toHaveBeenCalledWith(
       'a,b',
       'swiss-manager-t1.csv',
@@ -184,13 +184,13 @@ describe('ExportModal', () => {
     );
   });
 
-  it('reports a CSV export failure', () => {
+  it('reports a CSV export failure', async () => {
     mockedExportToCSV.mockImplementationOnce(() => {
       throw new Error('boom');
     });
     render(<ExportModal isOpen onClose={onClose} />);
     fireEvent.click(screen.getByText('CSV Spreadsheet'));
-    expect(screen.getByText('CSV export failed')).toBeInTheDocument();
+    expect(await screen.findByText('CSV export failed')).toBeInTheDocument();
   });
 
   it('exports data to JSON', () => {

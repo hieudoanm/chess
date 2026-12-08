@@ -6,6 +6,8 @@ interface ParticipantListProps {
   onRemove: (id: string) => void;
   onSeedChange?: (id: string, seed: number) => void;
   onRatingChange?: (id: string, rating: number) => void;
+  onTitleChange?: (id: string, title: string) => void;
+  onFideChange?: (id: string, fideId: number | undefined) => void;
   onSelect?: (participant: Participant) => void;
 }
 
@@ -14,6 +16,8 @@ export const ParticipantList: FC<ParticipantListProps> = ({
   onRemove,
   onSeedChange,
   onRatingChange,
+  onTitleChange,
+  onFideChange,
   onSelect,
 }) => (
   <div className="flex flex-col gap-2">
@@ -59,6 +63,32 @@ export const ParticipantList: FC<ParticipantListProps> = ({
             p.rating !== undefined && (
               <span className="badge badge-sm badge-outline">{p.rating}</span>
             )
+          )}
+          {onTitleChange && (
+            <input
+              type="text"
+              value={p.title ?? ''}
+              onChange={(e) => onTitleChange(p.id, e.target.value)}
+              placeholder="Title"
+              className="input input-bordered input-sm w-14 text-center"
+              aria-label={`Title for ${p.name}`}
+            />
+          )}
+          {onFideChange && (
+            <input
+              type="number"
+              min={0}
+              value={p.fideId ?? ''}
+              onChange={(e) =>
+                onFideChange(
+                  p.id,
+                  e.target.value === '' ? undefined : Number(e.target.value)
+                )
+              }
+              placeholder="FIDE"
+              className="input input-bordered input-sm w-20 text-center"
+              aria-label={`FIDE ID for ${p.name}`}
+            />
           )}
         </div>
         <button

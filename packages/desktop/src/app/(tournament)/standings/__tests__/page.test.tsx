@@ -90,8 +90,8 @@ describe('App route', () => {
     ];
   });
 
-  it('renders the standings route', () => {
+  it('renders the standings route', async () => {
     render(<Route />);
-    expect(screen.getByText('🥇')).toBeInTheDocument();
+    expect(await screen.findByText('🥇')).toBeInTheDocument();
   });
 });

@@ -197,3 +197,21 @@ Object.defineProperty(URL, 'revokeObjectURL', {
 // jsdom lacks TextEncoder/TextDecoder (needed by @swiss-manager/wasm glue)
 import { TextDecoder, TextEncoder } from 'util';
 Object.assign(globalThis, { TextDecoder, TextEncoder });
+
+// jsdom lacks fetch — wasm-bindgen loads its .wasm via fetch(file://…).
+// Serve local files so @swiss-manager/wasm initializes in tests.
+import { readFile } from 'fs/promises';
+import { fileURLToPath } from 'url';
+if (typeof globalThis.fetch !== 'function') {
+  globalThis.fetch = (async (input: unknown) => {
+    const url =
+      typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.href
+          : (input as { url: string }).url;
+    // return raw bytes: with no Response global the wasm glue feeds them
+    // straight to WebAssembly.instantiate
+    return (await readFile(fileURLToPath(url))) as unknown as Response;
+  }) as typeof fetch;
+}

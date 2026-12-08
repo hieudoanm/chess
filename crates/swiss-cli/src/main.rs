@@ -1,4 +1,4 @@
-use anyhow::{bail, Result};
+use anyhow::Result;
 use clap::{Parser, Subcommand};
 use swiss_core::db::Store;
 use swiss_core::types::Format;
@@ -23,18 +23,27 @@ enum Commands {
     /// Create a tournament
     New {
         name: String,
-        /// swiss | round-robin
+        /// swiss | round-robin | single-elimination | double-elimination | group-stage | league
         #[arg(long, default_value = "swiss")]
         format: String,
-        /// Number of rounds
+        /// Number of rounds (Swiss only; other formats derive it)
         #[arg(long, default_value_t = 7)]
         rounds: u32,
+        /// Group-stage group count
+        #[arg(long, default_value_t = 4)]
+        groups: usize,
+        /// Play a third-place match (elimination formats)
+        #[arg(long)]
+        third_place: bool,
+        /// League legs
+        #[arg(long, default_value_t = 2)]
+        legs: u32,
     },
     /// List tournaments
     List,
     /// Show tournament info
     Show { id: i64 },
-    /// Add a player: name [--title GM] [--rating 2500] [--fide-id 12345]
+    /// Add a player: name [--title GM] [--rating 2500] [--fide-id 12345] [--seed 1] [--group A]
     Add {
         tournament: i64,
         name: String,
@@ -44,6 +53,10 @@ enum Commands {
         rating: Option<i64>,
         #[arg(long)]
         fide_id: Option<i64>,
+        #[arg(long)]
+        seed: Option<i64>,
+        #[arg(long)]
+        group: Option<String>,
     },
     /// Generate pairings for the next round and print them
     Pair { tournament: i64 },
@@ -60,16 +73,19 @@ enum Commands {
     },
     /// Standings with Buchholz / SB / average tiebreaks
     Standings { tournament: i64 },
+    /// Show the planned schedule (slots may be unresolved)
+    Schedule { tournament: i64 },
     /// Export tournament as JSON
     Export { tournament: i64 },
 }
 
 fn parse_format(s: &str) -> Result<Format> {
-    match s {
-        "swiss" => Ok(Format::Swiss),
-        "round-robin" | "round_robin" | "roundrobin" => Ok(Format::RoundRobin),
-        other => bail!("unknown format '{}' (use swiss or round-robin)", other),
-    }
+    Format::parse(s).ok_or_else(|| {
+        anyhow::anyhow!(
+            "unknown format '{}' (use swiss, round-robin, single-elimination, double-elimination, group-stage, league)",
+            s
+        )
+    })
 }
 
 fn main() -> Result<()> {
@@ -81,8 +97,18 @@ fn main() -> Result<()> {
             name,
             format,
             rounds,
+            groups,
+            third_place,
+            legs,
         } => {
-            let id = store.create_tournament(&name, parse_format(&format)?, rounds)?;
+            let id = store.create_tournament(
+                &name,
+                parse_format(&format)?,
+                rounds,
+                groups,
+                third_place,
+                legs,
+            )?;
             println!("created tournament {} ({})", id, name);
         }
         Commands::List => {
@@ -110,8 +136,18 @@ fn main() -> Result<()> {
             title,
             rating,
             fide_id,
+            seed,
+            group,
         } => {
-            let id = store.add_player(tournament, &name, title.as_deref(), rating, fide_id)?;
+            let id = store.add_player(
+                tournament,
+                &name,
+                title.as_deref(),
+                rating,
+                fide_id,
+                seed,
+                group.as_deref(),
+            )?;
             println!("added player {} ({})", id, name);
         }
         Commands::Pair { tournament } => {
@@ -148,15 +184,29 @@ fn main() -> Result<()> {
         Commands::Standings { tournament } => {
             let standings = store.standings(tournament)?;
             println!(
-                "{:>3}  {:<24} {:>5} {:>7} {:>8} {:>7}",
-                "#", "player", "pts", "buchh.", "s-b", "avg"
+                "{:>3}  {:<24} {:>4} {:>5} {:>4} {:>5} {:>7} {:>8} {:>7}",
+                "#", "player", "W", "D", "L", "pts", "buchh.", "s-b", "avg"
             );
             for s in standings {
                 println!(
-                    "{:>3}  {:<24} {:>5.1} {:>7.1} {:>8.1} {:>7.1}",
-                    s.rank, s.player.name, s.points, s.buchholz, s.sonneborn_berger, s.average
+                    "{:>3}  {:<24} {:>4} {:>5} {:>4} {:>5.1} {:>7.1} {:>8.1} {:>7.1}",
+                    s.rank,
+                    s.player.name,
+                    s.won,
+                    s.drawn,
+                    s.lost,
+                    s.points,
+                    s.buchholz,
+                    s.sonneborn_berger,
+                    s.average
                 );
             }
+        }
+        Commands::Schedule { tournament } => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&store.schedule_json(tournament)?)?
+            );
         }
         Commands::Export { tournament } => {
             println!(
@@ -172,5 +222,9 @@ fn fmt_name(f: &Format) -> &'static str {
     match f {
         Format::Swiss => "swiss",
         Format::RoundRobin => "round-robin",
+        Format::SingleElimination => "single-elimination",
+        Format::DoubleElimination => "double-elimination",
+        Format::GroupStage => "group-stage",
+        Format::League => "league",
     }
 }

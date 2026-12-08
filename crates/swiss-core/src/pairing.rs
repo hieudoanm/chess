@@ -129,6 +129,8 @@ pub fn pair_round(players: &[TournamentPlayer], round: u32) -> Vec<Pairing> {
             white_id,
             black_id,
             bye: false,
+            bracket: None,
+            group: None,
         });
         i += 1;
     }
@@ -140,6 +142,8 @@ pub fn pair_round(players: &[TournamentPlayer], round: u32) -> Vec<Pairing> {
             white_id: Some(p.player.id),
             black_id: None,
             bye: true,
+            bracket: None,
+            group: None,
         });
     }
     out
@@ -171,6 +175,8 @@ pub fn round_robin(players: &[TournamentPlayer], rounds: u32) -> Vec<Pairing> {
                     white_id: Some(b),
                     black_id: None,
                     bye: true,
+                    bracket: None,
+                    group: None,
                 });
             } else if b == -1 {
                 out.push(Pairing {
@@ -178,6 +184,8 @@ pub fn round_robin(players: &[TournamentPlayer], rounds: u32) -> Vec<Pairing> {
                     white_id: Some(a),
                     black_id: None,
                     bye: true,
+                    bracket: None,
+                    group: None,
                 });
             } else {
                 let (w, bl) = if (r + k as u32).is_multiple_of(2) {
@@ -190,6 +198,8 @@ pub fn round_robin(players: &[TournamentPlayer], rounds: u32) -> Vec<Pairing> {
                     white_id: Some(w),
                     black_id: Some(bl),
                     bye: false,
+                    bracket: None,
+                    group: None,
                 });
             }
         }

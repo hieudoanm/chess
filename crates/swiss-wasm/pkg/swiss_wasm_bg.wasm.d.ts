@@ -6,10 +6,28 @@ export const pair_round_json: (
   b: number,
   c: number
 ) => [number, number, number, number];
+export const resolve_slot_json: (
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number,
+  g: number,
+  h: number
+) => [number, number, number, number];
 export const round_robin_json: (
   a: number,
   b: number,
   c: number
+) => [number, number, number, number];
+export const schedule_json: (
+  a: number,
+  b: number,
+  c: number,
+  d: number,
+  e: number,
+  f: number
 ) => [number, number, number, number];
 export const standings_json: (
   a: number,

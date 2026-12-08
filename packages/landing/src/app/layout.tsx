@@ -18,10 +18,6 @@ const LOGO =
     : '/logo.svg';
 
 const NAV_LINKS = [
-  { label: 'Features', href: '#features' },
-  { label: 'Demo', href: '#demo' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'Install', href: '#install' },
   { label: 'Docs', href: '/docs/' },
   { label: 'Downloads', href: '/downloads/' },
 ];

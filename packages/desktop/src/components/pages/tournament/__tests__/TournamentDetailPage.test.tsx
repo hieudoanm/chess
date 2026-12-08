@@ -65,6 +65,51 @@ jest.mock('@/providers/DataProvider', () => ({
   useData: () => mockData,
 }));
 
+jest.mock('@/lib/schedule', () => ({
+  syncSchedule: jest.fn(async () => ({ created: 0, updated: 0 })),
+  resolvePendingMatches: jest.fn(async () => 0),
+  tournamentStandings: jest.fn(
+    async (
+      t: { id: string },
+      parts: { id: string }[],
+      ms: {
+        participant1Id: string | null;
+        participant2Id: string | null;
+        participant1Score: number | null;
+        participant2Score: number | null;
+        winnerId: string | null;
+        status: string;
+      }[]
+    ) => {
+      const pts = new Map(parts.map((p) => [p.id, 0]));
+      for (const m of ms) {
+        if (m.status !== 'completed' && m.status !== 'walkover') continue;
+        const draw =
+          m.participant1Score != null &&
+          m.participant1Score === m.participant2Score;
+        if (draw) {
+          pts.set(m.participant1Id!, (pts.get(m.participant1Id!) ?? 0) + 0.5);
+          pts.set(m.participant2Id!, (pts.get(m.participant2Id!) ?? 0) + 0.5);
+        } else if (m.winnerId) {
+          pts.set(m.winnerId, (pts.get(m.winnerId) ?? 0) + 1);
+        }
+      }
+      return [...pts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([participantId], i) => ({
+          participantId,
+          tournamentId: t.id,
+          played: 0,
+          won: 0,
+          drawn: 0,
+          lost: 0,
+          points: pts.get(participantId) ?? 0,
+          position: i + 1,
+        }));
+    }
+  ),
+}));
+
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
   useSearchParams: () => ({
@@ -105,7 +150,7 @@ describe('TournamentDetailPage', () => {
     expect(document.querySelector('.loading-spinner')).toBeInTheDocument();
   });
 
-  it('renders every tab and switches between them', () => {
+  it('renders every tab and switches between them', async () => {
     mockData.tournaments = [
       tournament({
         status: 'in-progress',
@@ -144,7 +189,7 @@ describe('TournamentDetailPage', () => {
     expect(screen.getAllByText('Alpha').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Standings' }));
-    expect(screen.getByText('🥇')).toBeInTheDocument();
+    expect(await screen.findByText('🥇')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Matches' }));
     expect(screen.getByText('Round 1')).toBeInTheDocument();
@@ -163,7 +208,8 @@ describe('TournamentDetailPage', () => {
     render(<TournamentDetailPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Start Tournament' }));
 
-    await waitFor(() => expect(mockData.createMatches).toHaveBeenCalled());
+    const { syncSchedule } = jest.requireMock('@/lib/schedule');
+    await waitFor(() => expect(syncSchedule).toHaveBeenCalled());
     await waitFor(() =>
       expect(mockData.updateTournament).toHaveBeenCalledWith(
         expect.objectContaining({ status: 'in-progress' })
@@ -191,7 +237,7 @@ describe('TournamentDetailPage', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/');
   });
 
-  it('renders standings with medal positions', () => {
+  it('renders standings with medal positions', async () => {
     mockData.tournaments = [tournament({ status: 'completed' })];
     mockData.participants = [
       participant('p1', 'Alpha'),
@@ -227,7 +273,7 @@ describe('TournamentDetailPage', () => {
     ];
     render(<TournamentDetailPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Standings' }));
-    expect(screen.getByText('🥇')).toBeInTheDocument();
+    expect(await screen.findByText('🥇')).toBeInTheDocument();
     expect(screen.getByText('🥈')).toBeInTheDocument();
     expect(screen.getByText('🥉')).toBeInTheDocument();
     expect(screen.queryByText('#4')).not.toBeInTheDocument();

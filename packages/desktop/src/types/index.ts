@@ -48,6 +48,8 @@ export interface Participant {
   name: string;
   seed?: number;
   rating?: number;
+  title?: string;
+  fideId?: number;
   groupId?: string;
 }
 
@@ -68,6 +70,11 @@ export interface Match {
   penaltyScore1?: number | null;
   penaltyScore2?: number | null;
   isThirdPlaceMatch?: boolean;
+  /// Position within the swiss-core PlannedRound (upsert key with `round`).
+  slotIndex?: number;
+  /// Unresolved swiss-core Slot JSON for pending participants.
+  slotW?: string;
+  slotB?: string;
 }
 
 export interface Group {
