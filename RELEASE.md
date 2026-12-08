@@ -6,11 +6,14 @@ MCP server exposing engine operations.
 
 ### Download
 
-| Platform | Asset |
-| --- | --- |
-| Linux x86_64 | `chess-x86_64-unknown-linux-gnu` |
-| macOS Apple Silicon | `chess-aarch64-apple-darwin` |
-| Windows x86_64 | `chess-x86_64-pc-windows-msvc.exe` |
+| Platform            | Asset                                   |
+| ------------------- | --------------------------------------- |
+| Linux x86_64        | `cli-chess-x86_64-unknown-linux-gnu`    |
+| Linux ARM64         | `cli-chess-aarch64-unknown-linux-gnu`   |
+| macOS Apple Silicon | `cli-chess-aarch64-apple-darwin`        |
+| macOS Intel         | `cli-chess-x86_64-apple-darwin`         |
+| Windows x86_64      | `cli-chess-x86_64-pc-windows-msvc.exe`  |
+| Windows ARM64       | `cli-chess-aarch64-pc-windows-msvc.exe` |
 
 ### Quick start
 

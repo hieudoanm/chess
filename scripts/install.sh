@@ -68,7 +68,9 @@ install_cli() {
     macos/x86_64)  asset=cli-chess-x86_64-apple-darwin ;;
     macos/*)       die "No macOS/$ARCH release asset; build from source with scripts/install-local.sh" ;;
     linux/x86_64)  asset=cli-chess-x86_64-unknown-linux-gnu ;;
+    linux/arm64|linux/aarch64) asset=cli-chess-aarch64-unknown-linux-gnu ;;
     linux/*)       die "No linux/$ARCH release asset; build from source with scripts/install-local.sh" ;;
+    windows/arm64|windows/aarch64) asset=cli-chess-aarch64-pc-windows-msvc.exe ;;
     windows/*)     asset=cli-chess-x86_64-pc-windows-msvc.exe ;;
     *)             die "Unsupported platform: $OS/$ARCH" ;;
   esac
