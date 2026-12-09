@@ -35,7 +35,7 @@ export interface DownloadSection {
    * cell's assets behind a Download dropdown.
    */
   dropdown?: boolean;
-  /** Responsive grid classes (default "sm:grid-cols-2 lg:grid-cols-3"). */
+  /** Responsive grid classes (default "sm:grid-cols-3"). */
   cols?: string;
   /** Extra content rendered under the grid (install notes, guide links). */
   note?: ReactNode;
@@ -177,7 +177,7 @@ const SectionView: FC<{ section: DownloadSection }> = ({ section }) => {
         </h2>
       )}
       <div
-        className={`grid grid-cols-1 gap-6 ${section.cols ?? 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+        className={`grid grid-cols-1 gap-6 ${section.cols ?? 'sm:grid-cols-3'}`}>
         {visible.map((c) => (
           <CellCard
             key={c.name}
