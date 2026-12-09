@@ -32,6 +32,10 @@ indent_size = 2
 [*.py]
 indent_size = 4
 
+# Kotlin / Gradle Kotlin DSL / Swift / XML
+[*.{kt,kts,swift,xml}]
+indent_size = 4
+
 # Rust (rustfmt default)
 [*.rs]
 indent_size = 4
