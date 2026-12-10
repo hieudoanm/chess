@@ -21,5 +21,5 @@ test('loads bracket page', async ({ page }) => {
 test('has tab navigation', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
   await page.locator('button:has-text("Bracket")').click();
-  await expect(page.locator('button:has-text("Overview")')).toBeVisible();
+  await expect(page.locator('button:has-text("Info")')).toBeVisible();
 });

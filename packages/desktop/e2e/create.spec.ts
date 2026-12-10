@@ -32,7 +32,9 @@ test('has description textarea', async ({ page }) => {
 test('has format selector', async ({ page }) => {
   await page.goto('/create');
   await expect(page.locator('text=Single Elimination').first()).toBeVisible();
-  await expect(page.locator('text=Round Robin').first()).toBeVisible();
+  await expect(
+    page.getByText('Round Robin', { exact: true }).first()
+  ).toBeVisible();
   await expect(page.locator('text=Swiss System').first()).toBeVisible();
 });
 
@@ -79,7 +81,7 @@ test('can fill description', async ({ page }) => {
 
 test('can select format', async ({ page }) => {
   await page.goto('/create');
-  await page.locator('text=Round Robin').click();
+  await page.getByText('Round Robin', { exact: true }).click();
 });
 
 test('can select max participants', async ({ page }) => {

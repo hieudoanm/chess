@@ -54,7 +54,7 @@ test('has auto-save toggle', async ({ page }) => {
 
 test('can change language', async ({ page }) => {
   await page.goto('/settings');
-  await page.locator('select').first().selectOption('vi');
+  await page.locator('select').first().selectOption('de');
 });
 
 test('can change theme', async ({ page }) => {

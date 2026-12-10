@@ -40,5 +40,5 @@ test('displays tech stack', async ({ page }) => {
 
 test('displays Stable badge', async ({ page }) => {
   await page.goto('/about');
-  await expect(page.locator('.badge:has-text("Stable")')).toBeVisible();
+  await expect(page.locator('.badge:has-text("Stable")').first()).toBeVisible();
 });

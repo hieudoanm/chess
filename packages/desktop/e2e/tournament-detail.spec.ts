@@ -19,21 +19,22 @@ test('loads tournament detail', async ({ page }) => {
 
 test('displays tournament overview', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
+  await page.locator('button:has-text("Info")').click();
   await expect(page.locator('text=Sindarov won the World Cup')).toBeVisible();
 });
 
 test('has tab bar', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await expect(page.locator('button:has-text("Overview")')).toBeVisible();
+  await expect(page.locator('button:has-text("Info")')).toBeVisible();
   await expect(page.locator('button:has-text("Bracket")')).toBeVisible();
   await expect(page.locator('button:has-text("Standings")')).toBeVisible();
   await expect(page.locator('button:has-text("Matches")')).toBeVisible();
-  await expect(page.locator('button:has-text("Participants")')).toBeVisible();
+  await expect(page.locator('button:has-text("Players")')).toBeVisible();
 });
 
 test('overview tab shows description', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await page.locator('button:has-text("Overview")').click();
+  await page.locator('button:has-text("Info")').click();
   await expect(page.locator('text=Format').first()).toBeVisible();
 });
 
@@ -54,12 +55,12 @@ test('can switch to matches tab', async ({ page }) => {
 
 test('can switch to participants tab', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await page.locator('button:has-text("Participants")').click();
+  await page.locator('button:has-text("Players")').click();
 });
 
 test('has delete button', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await page.locator('button:has-text("Overview")').click();
+  await page.locator('button:has-text("Info")').click();
   await expect(
     page.locator('button:has-text("Delete Tournament")')
   ).toBeVisible();
@@ -67,14 +68,14 @@ test('has delete button', async ({ page }) => {
 
 test('delete opens confirmation modal', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await page.locator('button:has-text("Overview")').click();
+  await page.locator('button:has-text("Info")').click();
   await page.locator('button:has-text("Delete Tournament")').click();
   await expect(page.locator('text=Delete Tournament?')).toBeVisible();
 });
 
 test('can cancel delete', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await page.locator('button:has-text("Overview")').click();
+  await page.locator('button:has-text("Info")').click();
   await page.locator('button:has-text("Delete Tournament")').click();
   await page.locator('button:has-text("Cancel")').click();
   await expect(page.locator('text=Delete Tournament?')).not.toBeVisible();
@@ -82,7 +83,6 @@ test('can cancel delete', async ({ page }) => {
 
 test('shows tournament actions', async ({ page }) => {
   await page.goto(`/tournament?id=${TOURNAMENT_ID}`);
-  await expect(
-    page.locator('button:has-text("Clone Tournament")')
-  ).toBeVisible();
+  await page.locator('button:has-text("Info")').click();
+  await expect(page.locator('button:has-text("Clone")')).toBeVisible();
 });
