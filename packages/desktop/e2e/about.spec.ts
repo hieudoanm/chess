@@ -28,7 +28,7 @@ test('displays app description', async ({ page }) => {
 test('displays version', async ({ page }) => {
   await page.goto('/about');
   await expect(
-    page.getByText(/\d{4}\.\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{2}/)
+    page.getByText(/\d{4}\.\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{2}/).first()
   ).toBeVisible();
 });
 
