@@ -54,7 +54,7 @@
     "sql.js": "1.17.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@tauri-apps/cli": "2.13.0",
     "@testing-library/jest-dom": "8.0.0",
